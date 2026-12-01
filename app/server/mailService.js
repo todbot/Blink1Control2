@@ -83,7 +83,7 @@ var MailService = {
     setupSearchers: function() {
         var self = this;
         self.config = conf.readSettings('eventServices:mailService');
-        if( self.config.enable === false ) { return; }
+        if( self.config.enabled === false ) { return; }
         var allrules = conf.readSettings('eventRules') || [];
         self.rules = allrules.filter( function(r){return r.type==='mail';} );
         log.msg("MailService.checkMail. rules=", self.rules);

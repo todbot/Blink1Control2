@@ -279,7 +279,7 @@ app.on('ready', function () {
       mainWindow.show();
     }, 3000 );
   }
-  var showDebug = config.readSettings('logger.showDebug') || false;
+  var showDebug = config.readSettings('logger:showDebug') || false;
 
   // Install global shortcut key (see also MenuMaker)
   var globalShortcut = electron.globalShortcut;
