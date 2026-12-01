@@ -294,7 +294,7 @@ var PatternsService = {
                 var colorstr = match[1];
                 var count    = match[2];
                 var secstr   = match[4];
-                var secs     = (secstr === undefined && secstr > 0) ? 0.3 : Number.parseFloat(secstr);
+                var secs     = (secstr === undefined) ? 0.3 : Number.parseFloat(secstr);
                 var c        = tinycolor(colorstr);
                 patternstr   = count + ',' + c.toHexString() + ',' + secs + ',0,#000000,' + secs + ',0';
                 patt = _makePattern({ name: pattid, id: pattid, patternstr: patternstr, temp: true });

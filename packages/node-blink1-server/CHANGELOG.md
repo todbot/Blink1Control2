@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- `~blink:<color>-<count>` without a time blinked at 0.1 secs instead of
+  the intended 0.3 secs default.
+
 ## [2.0.2] - 2026-11-26
 
 ### Fixed

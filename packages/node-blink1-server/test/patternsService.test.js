@@ -177,6 +177,13 @@ describe('playPatternFrom()', function() {
         assert.ok(PatternsService.playPatternFrom('test', '~blink:#ff0000-3-0.1'));
     });
 
+    it('~blink: meta-pattern without a time defaults to 0.3 secs', function() {
+        PatternsService.playPatternFrom('test', '~blink:#ff0000-3');
+        const patt = PatternsService.getPatternById('~blink:#ff0000-3');
+        assert.equal(patt.repeats, 3);
+        assert.deepEqual(patt.colors.map(function(c) { return c.time; }), [0.3, 0.3]);
+    });
+
     it('~pattern: meta-pattern plays an inline pattern string', function() {
         const result = PatternsService.playPatternFrom('test', '~pattern:inline:2,#ff0000,0.1,0,#000000,0.1,0');
         assert.ok(result);
