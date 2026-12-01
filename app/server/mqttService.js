@@ -6,7 +6,7 @@ var mqtt = require('mqtt');
 var tinycolor = require('tinycolor2');
 
 var conf = require('../configuration');
-var utils = require('../utils');
+var secrets = require('../secrets');
 var log = require('../logger');
 var Eventer = require('../eventer');
 
@@ -63,7 +63,7 @@ var MqttService = {
             var pass = '';
             try {
                 if( rule.passwordHash !== '' ) {  // allow password-less login
-                  pass = utils.decrypt( rule.passwordHash );
+                  pass = secrets.decrypt( rule.passwordHash );
                 }
             } catch(err) {
                 log.msg('MqttService: ERROR bad password for username', rule.username);
@@ -74,7 +74,7 @@ var MqttService = {
             };
             mqtt_config.username = rule.username;
             mqtt_config.password = pass;
-            log.msg("MqttService.start: mqtt_config:", mqtt_config);
+            log.msg("MqttService.start:", rule.url, "username:", rule.username);
 
             var errorLogged = false;
             var client = mqtt.connect( rule.url, mqtt_config );

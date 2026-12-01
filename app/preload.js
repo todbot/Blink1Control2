@@ -202,6 +202,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
         },
     },
 
+    secrets: {
+        encrypt: function(text) { return ipcRenderer.sendSync('secrets:encrypt', text); },
+        decrypt: function(hash) { return ipcRenderer.sendSync('secrets:decrypt', hash); },
+    },
+
     dialog: {
         showOpenDialog: function(options) { return ipcRenderer.invoke('showOpenDialog', options); },
     },

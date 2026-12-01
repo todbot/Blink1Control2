@@ -6,7 +6,7 @@
 "use strict";
 
 var { ImapFlow } = require('imapflow');
-var utils = require('../utils');
+var secrets = require('../secrets');
 var log = require('../logger');
 var Eventer = require('../eventer');
 
@@ -111,7 +111,7 @@ ImapSearcher.prototype.start = async function() {
     var pass = '';
     try {
         if( self.config.passwordHash ) {
-            pass = utils.decrypt( self.config.passwordHash );
+            pass = secrets.decrypt( self.config.passwordHash );
         }
     } catch(err) {
         log.msg('ImapSearcher: bad password');

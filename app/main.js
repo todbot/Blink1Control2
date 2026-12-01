@@ -31,6 +31,7 @@ var MailService = require('./server/mailService');
 var ScriptService = require('./server/scriptService');
 var TimeService = require('./server/timeService');
 var MqttService = require('./server/mqttService');
+var secrets = require('./secrets');
 
 var isDevelopment = process.env.NODE_ENV === 'development';
 
@@ -259,6 +260,12 @@ var openLogWindow = function(html) {
 
 app.on('ready', function () {
 
+  // before mainWindow exists, so preload's nconf loads the upgraded file
+  var rules = config.readSettings('eventRules');
+  if( secrets.upgradeRules(rules) ) {
+    config.saveSettings('eventRules', rules);
+  }
+
   var hideDockIcon = config.readSettings('startup:hideDockIcon');
   if( hideDockIcon && process.platform === 'darwin' ) {
     app.dock.hide();
@@ -391,6 +398,16 @@ app.on('ready', function () {
   ipcMain.on('config:saveSettings',    function(event, key, value) { config.saveSettings(key, value); });
   ipcMain.on('config:saveSettingsMem', function(event, key, value) { config.saveSettingsMem(key, value); });
   ipcMain.on('config:saveSettingsSync', function()                  { config.saveSettingsSync(); });
+
+  // Password encryption (from toolTable.js). Sync so form code stays sync.
+  ipcMain.on('secrets:encrypt', function(event, text) {
+    try { event.returnValue = secrets.encrypt(text); }
+    catch(err) { console.warn("secrets:encrypt failed", err.message); event.returnValue = null; }
+  });
+  ipcMain.on('secrets:decrypt', function(event, hash) {
+    try { event.returnValue = secrets.decrypt(hash); }
+    catch(err) { console.warn("secrets:decrypt failed", err.message); event.returnValue = null; }
+  });
 
   // File open dialog (from scriptForm.js)
   ipcMain.handle('showOpenDialog', async function(event, options) {

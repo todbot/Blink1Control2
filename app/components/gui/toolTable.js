@@ -40,7 +40,7 @@ var ToolTable = createReactClass({
       // convert & upgrade old style passwords to new style
       rules.map(function(r) {
         if( r.password && !r.passwordHash ) {
-            r.passwordHash = utils.encrypt(sc.decrypt( r.password ));
+            r.passwordHash = window.electronAPI.secrets.encrypt(sc.decrypt( r.password ));
             passwordsUpdated = true;
         }
       });
@@ -73,11 +73,11 @@ var ToolTable = createReactClass({
         window.electronAPI.eventServices.reloadConfig(rule.type);
     },
     handleSaveForm: function(data) {
-        log.msg("ToolTable.handleSaveForm:",data, "workingIndex:", this.state.workingIndex);
+        log.msg("ToolTable.handleSaveForm:", data.type, data.name, "workingIndex:", this.state.workingIndex);
         var rules = this.state.rules;
         var rulenew = data; //{type:data.type, name: data.name, patternId: data.patternId, lastTime:0, source:'n/a' }; // FIXME:
         if( rulenew.password ) {
-            rulenew.passwordHash = utils.encrypt( rulenew.password );
+            rulenew.passwordHash = window.electronAPI.secrets.encrypt( rulenew.password );
             delete rulenew.password;  // do not save cleartext password
         }
         if( rulenew.name ) {
@@ -148,11 +148,7 @@ var ToolTable = createReactClass({
             workingRule = Object.assign({}, this.state.rules[this.state.workingIndex] );
         }
         if( workingRule.passwordHash ) {
-            try {
-                workingRule.password = utils.decrypt( workingRule.passwordHash );
-            } catch(err) {
-                log.msg("toolTable: error decrypting passwd: ",err);
-            }
+            workingRule.password = window.electronAPI.secrets.decrypt( workingRule.passwordHash ) || '';
         }
 
         return (
