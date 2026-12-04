@@ -236,7 +236,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
         onContextMenuResult: function(menuId, fn) {
             ipcRenderer.once('contextMenuResult:' + menuId, function(_, action, arg) { fn(action, arg); });
         },
-        onTrayClick: function(fn) { ipcRenderer.on('trayClick', fn); },
         send: function(channel, data) { ipcRenderer.send(channel, data); },
     },
 

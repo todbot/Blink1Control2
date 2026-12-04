@@ -483,7 +483,7 @@ app.on('ready', function () {
     tray = new Tray(data.iconPath);
     tray.setToolTip(data.tooltip);
     if (process.platform === 'win32') {
-      tray.on('click', function() { event.sender.send('trayClick'); });
+      tray.on('click', openMainWindow);
     }
   });
   ipcMain.on('updateTrayMenu', function(event, data) {

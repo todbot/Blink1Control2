@@ -78,12 +78,6 @@ var MenuMaker = {
 
         window.electronAPI.bus.on('deviceUpdated', MenuMaker.updateTrayMenu);
         window.electronAPI.bus.on('bigButtonsUpdated', MenuMaker.updateTrayMenu);
-
-        if (window.electronAPI.app.platform === 'win32') {
-            window.electronAPI.menu.onTrayClick(function() {
-                window.electronAPI.app.send('openMainWindow');
-            });
-        }
     },
 
     setupMainMenu: function() {
