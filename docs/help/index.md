@@ -162,6 +162,8 @@ Allowed meta-patterns:
 - `~pattern:{name}:{patternstring}` — create a new pattern and play it
   - e.g. `~pattern:bob:3,#ff00ff,0.5,0,#00ff00,1.3,0`
   - e.g. `~pattern:good to go:1,#00f300,0.5,0,#000000,0.5,0`
+- `~pattern-play:{patternname}` — play an existing pattern
+  - e.g. `~pattern-play:policecar`
 - `~pattern-stop:{patternname}` — stop a currently playing pattern
   - e.g. `~pattern-stop:policecar`
 - `~off` — stop all patterns and make all blink(1)s go dark
