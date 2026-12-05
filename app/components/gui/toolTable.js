@@ -17,6 +17,7 @@ var MailForm = require('./mailForm');
 var ScriptForm = require('./scriptForm');
 var TimeForm = require('./timeForm');
 var MqttForm = require('./mqttForm');
+var NetHealthForm = require('./netHealthForm');
 
 var ToolTableList = require('./toolTableList');
 
@@ -184,6 +185,12 @@ var ToolTable = createReactClass({
                     onSave={this.handleSaveForm} onCancel={this.handleCancelForm}
                     onDelete={this.handleDeleteRule} onCopy={this.handleCopyRule} />
 
+                <NetHealthForm show={this.state.showForm==='nethealth'}
+                    workingIndex={this.state.workingIndex}
+                    rule={workingRule} patterns={patterns} allowMultiBlink1={allowMultiBlink1}
+                    onSave={this.handleSaveForm} onCancel={this.handleCancelForm}
+                    onDelete={this.handleDeleteRule} onCopy={this.handleCopyRule} />
+
                 <ToolTableList
                     rules={this.state.rules}
                     // events={this.state.events}
@@ -224,6 +231,9 @@ var ToolTable = createReactClass({
                                 <li className="dropdown-item" style={{padding:'4px 12px', cursor:'pointer'}}
                                     onClick={() => { this.setState({showAddMenu:false}); this.handleAddRule('time'); }}>
                                     <i className="fa fa-clock-o"></i> Add Alarm</li>
+                                <li className="dropdown-item" style={{padding:'4px 12px', cursor:'pointer'}}
+                                    onClick={() => { this.setState({showAddMenu:false}); this.handleAddRule('nethealth'); }}>
+                                    <i className="fa fa-heartbeat"></i> Add Network Health</li>
                             </ul>
                         }
                     </div>

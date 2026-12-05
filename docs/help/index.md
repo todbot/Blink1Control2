@@ -268,6 +268,29 @@ mosquitto_pub -h 192.168.1.10 -t home/office/blink1 -m '#00ff00'
 
 **Note:** Messages that trigger a color or pattern appear in Recent Events, but connection status and errors do not. If nothing happens when you publish a message, use **Test Connection** to check the broker settings.
 
+### 7.5 Network Health
+
+The Network Health event source checks a host or website on a regular interval and plays a pattern when it goes down. It can also play a pattern when it comes back up. Use it to watch your website, home server, router, or anything else on the network.
+
+The Network Health dialog has these fields:
+
+- **Rule Name** — a name for this rule. Each rule must have a unique name.
+- **Check** — the kind of check to do:
+  - **HTTP / HTTPS** — fetch a URL. The site is up if it answers with a status code below 400. For `https://` URLs, an invalid or expired certificate counts as down.
+  - **Ping** — ping a host with the computer's `ping` command.
+  - **TCP port** — connect to a port on a host, e.g. `22` for SSH. This is useful for hosts that don't answer pings.
+- **Target** — what to check: a URL like `https://example.com/` for HTTP, a host like `192.168.1.1` for Ping, or `host:port` like `example.com:22` for TCP.
+- **Check every** — how often to check, in seconds.
+- **Timeout** — how long to wait for an answer before counting the target as down, in seconds.
+- **Down pattern** — the pattern to play when the target goes down. If it's a repeating pattern, it's stopped when the target comes back up.
+- **Up pattern** — an optional pattern to play when the target comes back up.
+
+Click **Test** to run the check once and see the result.
+
+Patterns only play when the target changes from up to down or down to up, not on every check. The Last Value column in the Event Sources list shows the result of the most recent check.
+
+Checks pause while the computer is offline (e.g. Wi-Fi is off) and for a few seconds after it wakes from sleep, so a laptop going offline doesn't make every target look down.
+
 
 ## 8. Recent Events
 

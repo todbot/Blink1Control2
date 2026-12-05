@@ -227,6 +227,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
         test: function(config) { return ipcRenderer.invoke('mailService:test', config); },
     },
 
+    netHealthService: {
+        test: function(rule) { return ipcRenderer.invoke('netHealthService:test', rule); },
+    },
+
     menu: {
         setApplicationMenu: function(template) { ipcRenderer.send('setApplicationMenu', template); },
         setupTray:          function(data) { ipcRenderer.send('setupTray', data); },
