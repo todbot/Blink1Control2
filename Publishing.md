@@ -145,3 +145,52 @@ user-facing changes.
 `npm run dist:draft` builds unsigned, un-notarized installers in
 `dist/` for local testing. Local mac builds sign automatically if a
 Developer ID cert is in your keychain.
+
+### Publishing node-blink1-server
+
+The npm package in `packages/node-blink1-server` is published by hand and
+has its own version number. App releases don't depend on it, since the app
+uses the local copy.
+
+1. In `packages/node-blink1-server/CHANGELOG.md`, move the `[Unreleased]`
+   items under a new `## [X.Y.Z] - YYYY-MM-DD` heading and update the
+   compare links at the bottom.
+
+2. Update the version to match:
+    ```
+    cd packages/node-blink1-server
+    npm version X.Y.Z --no-git-tag-version
+    ```
+   Also update `version` under `"../packages/node-blink1-server"` in
+   `app/package-lock.json`.
+
+3. Commit and push to `main`.
+
+4. Test and publish, from `packages/node-blink1-server`:
+    ```
+    npm whoami              # if 401, do "npm login"
+    npm test
+    npm publish --dry-run   # check version and file list
+    npm publish
+    ```
+
+5. Tag that commit and push the tag:
+    ```
+    git tag node-blink1-server-vX.Y.Z
+    git push origin node-blink1-server-vX.Y.Z
+    ```
+
+Notes:
+
+- **Don't create a GitHub Release for the package.** The app's update
+  checker reads `releases/latest`, so it would break app update prompts.
+- If `npm publish` fails with "E404 Not Found", the npm login has
+  probably expired. Run `npm login` and try again.
+- `npm test` doesn't need a blink(1). With one plugged in, also run
+  `node --test test/blink1Hardware.test.js` (lights it up).
+- To see what's different from a version already on npm, from the repo
+  root:
+    ```
+    npm diff --diff=node-blink1-server@X.Y.Z \
+      --diff=./packages/node-blink1-server
+    ```
