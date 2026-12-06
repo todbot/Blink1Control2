@@ -30,6 +30,7 @@ require('../node_modules/bootstrap/dist/css/bootstrap-theme.min.css');
 require('../node_modules/font-awesome/css/font-awesome.min.css');
 require('../node_modules/react-bootstrap-switch/dist/css/bootstrap3/react-bootstrap-switch.min.css');
 // end requires for webpack
+require('./tooltips');
 
 var React = require('react');
 var { createRoot } = require('react-dom/client');

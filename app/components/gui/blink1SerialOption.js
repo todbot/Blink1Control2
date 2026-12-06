@@ -15,6 +15,7 @@ var ControlLabel = require('react-bootstrap').ControlLabel;
 var Blink1SerialOption = createReactClass({
     propTypes: {
         label: PropTypes.string,
+        title: PropTypes.string,
         labelColWidth: PropTypes.number,
         controlColWidth: PropTypes.number,
         bsSize: PropTypes.string,
@@ -44,7 +45,7 @@ var Blink1SerialOption = createReactClass({
         serials.unshift( this.props.defaultText );
 
         return (
-            <FormGroup controlId="formBlink1Serial" bsSize={this.props.bsSize} >
+            <FormGroup controlId="formBlink1Serial" bsSize={this.props.bsSize} title={this.props.title} >
                 <Col sm={this.props.labelColWidth} componentClass={ControlLabel}> {this.props.label} </Col>
                 <Col sm={this.props.controlColWidth}>
                     <FormControl componentClass="select" width={7}
