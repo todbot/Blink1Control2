@@ -12,6 +12,13 @@ var Eventer = require('../eventer');
 var PatternsService = require('./patternsService');
 
 
+// shell splits unquoted paths on spaces. If not a file, could be a command w/ args, so leave alone
+var quotePath = function(path) {
+    if( !fs.existsSync(path) ) { return path; }
+    if( process.platform === 'win32' ) { return '"' + path + '"'; }
+    return "'" + path.replace(/'/g, "'\\''") + "'";
+};
+
 var ScriptService = {
     config: {},
     rules: [],
@@ -87,7 +94,7 @@ var ScriptService = {
             var spawn = require('child_process').spawn;
             var stdoutBuf = '';
             var done = false;
-            var child = spawn(rule.path, [], { shell: true });
+            var child = spawn(quotePath(rule.path), [], { shell: true });
             child.on('error', function(err) {
                 if( !done ) { done = true; callback(err.message, null); }
             });
