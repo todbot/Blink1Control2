@@ -122,9 +122,10 @@ var NetHealthService = {
             var child = execFile('ping', args, { timeout: (timeoutSecs + 2) * 1000, windowsHide: true },
                 function(err, stdout) {
                     self.runningPings = self.runningPings.filter( function(c) { return c !== child; } );
-                    // win ping exits 0 on "Destination host unreachable"
+                    // win ping exits 0 on "Destination host unreachable", so look for "TTL=54" or
+                    // "time<1ms" (IPv6 has no TTL). No words, since output is localized
                     if( err ) { finish(err.code === 'ENOENT' ? 'ping command not found' : 'no reply'); }
-                    else if( process.platform === 'win32' && stdout.indexOf('TTL=') === -1 ) { finish('no reply'); }
+                    else if( process.platform === 'win32' && !/[<=]\d/.test(stdout) ) { finish('no reply'); }
                     else { finish(null); }
                 });
             self.runningPings.push(child);
