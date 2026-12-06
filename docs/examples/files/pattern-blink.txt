@@ -1,0 +1,1 @@
+pattern: ~blink:red-5-0.2

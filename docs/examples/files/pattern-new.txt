@@ -1,0 +1,1 @@
+pattern: ~pattern:stoplight:2,#00ff00,1,0,#ffff00,1,0,#ff0000,1,0

@@ -237,6 +237,9 @@ In every case, you can choose how you want the output to be parsed. The **output
 For more details on the output formats, see:
 [https://github.com/todbot/blink1/blob/master/docs/blink1control-file-script-url-format.md](https://github.com/todbot/blink1/blob/master/docs/blink1control-file-script-url-format.md)
 
+For examples to try, see:
+[https://github.com/todbot/Blink1Control2/tree/main/docs/examples](https://github.com/todbot/Blink1Control2/tree/main/docs/examples)
+
 ![URLs/Scripts/Files dialog](images/000017.png)
 
 ### 7.4 MQTT
