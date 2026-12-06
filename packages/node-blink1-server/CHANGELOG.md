@@ -9,6 +9,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Fixed
 - `~blink:<color>-<count>` without a time blinked at 0.1 secs instead of
   the intended 0.3 secs default.
+- A device id of `'0'` (string) now means the default device
+  (`blink1ToUse`) instead of always the first device. Numeric `0` still
+  means the first device.
 
 ## [2.0.2] - 2026-11-26
 

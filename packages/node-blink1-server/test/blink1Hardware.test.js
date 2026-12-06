@@ -78,6 +78,25 @@ describe('blink1Service — hardware', { skip: hasDevice ? false : skipMsg }, fu
     });
 });
 
+describe('blink1Service — multi-device', { skip: connectedSerials.length > 1 ? false : 'needs 2+ blink(1) devices' }, function() {
+    before(function() {
+        Blink1Service.init({ emitter: noopEmitter });
+        Blink1Service.start({});
+        return new Promise(function(r) { setTimeout(r, 600); });
+    });
+
+    it("'0' (a rule's \"-use default-\") uses blink1ToUse", function() {
+        const second = Blink1Service.getAllSerials()[1];
+        Blink1Service.conf.blink1ToUse = second;
+        try {
+            assert.equal(Blink1Service.idToBlink1Index('0'), 1);
+            assert.equal(Blink1Service.idToBlink1Index(0), 0);
+        } finally {
+            Blink1Service.conf.blink1ToUse = undefined;
+        }
+    });
+});
+
 // ─── patternsService — hardware ───────────────────────────────────────────────
 
 describe('patternsService — hardware', { skip: hasDevice ? false : skipMsg }, function() {

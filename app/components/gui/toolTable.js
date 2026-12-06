@@ -26,7 +26,6 @@ var ToolTable = createReactClass({
   getInitialState: function() {
     // var rules = window.electronAPI.config.readSettings('eventRules');
     var rules = JSON.parse(JSON.stringify( window.electronAPI.config.readSettings('eventRules') ) ); // deep copy
-    var allowMultiBlink1 = window.electronAPI.config.readSettings("blink1Service:allowMulti");
       // do rules sanity check
       if( !rules ||
           rules.length===0 ||
@@ -52,7 +51,6 @@ var ToolTable = createReactClass({
       // var events = Eventer.getStatuses();
       return {
           rules: rules,
-          allowMultiBlink1: allowMultiBlink1,
           events: [],
           workingIndex:-1,
           showForm: "",
@@ -136,7 +134,8 @@ var ToolTable = createReactClass({
       log.msg("ToolTableList.render");
       // hmm is there a better way to do the following
       // allowMulti if set and number of blink1s > 1
-      var allowMultiBlink1 = (window.electronAPI.blink1.isConnected() > 1) && this.state.allowMultiBlink1;
+      var allowMultiBlink1 = (window.electronAPI.blink1.isConnected() > 1) &&
+          !!window.electronAPI.config.readSettings("blink1Service:allowMulti");
 
       var patterns = window.electronAPI.patterns.getAllPatterns();
         // var events = this.state.events;

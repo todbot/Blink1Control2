@@ -240,7 +240,8 @@ var Blink1Service = {
 
     idToBlink1Index: function(blink1id) {
         var blink1idx = 0;
-        if (!blink1id && blink1id !== 0) {
+        // rules store "-use default-" as '0'; numeric 0 is an explicit index
+        if ((!blink1id && blink1id !== 0) || blink1id === '0') {
             if (this.conf.blink1ToUse)        { blink1id = this.conf.blink1ToUse; }
             else if (currentBlink1Id)         { blink1id = currentBlink1Id; }
             else                              { blink1id = 0; }

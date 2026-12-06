@@ -191,7 +191,7 @@ var MqttForm = createReactClass({
 
                             {!this.props.allowMultiBlink1 ? null :
                                 <Blink1SerialOption label="blink(1) to use" defaultText="-use default-"
-                                    labelClassName="col-xs-3" wrapperClassName="col-xs-4"
+                                    labelColWidth={3} controlColWidth={4}
                                     serial={this.state.blink1Id} onChange={this.handleBlink1SerialChange}/>}
                         </Form>
                     </Modal.Body>

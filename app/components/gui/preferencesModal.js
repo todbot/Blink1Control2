@@ -118,9 +118,6 @@ saveSettings: function() {
       window.electronAPI.app.send(self.state.hideDockIcon ? 'dockHide' : 'dockShow');
     }
 
-    // FIXME: a hack to get ToolTable to refetch allowMulti pref
-    window.electronAPI.eventer.addStatus({type: 'info', source: 'preferences', text: 'settings updated'});
-
     return true;
   });
 },
