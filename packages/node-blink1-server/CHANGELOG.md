@@ -6,6 +6,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-06
+
 ### Fixed
 - `~blink:<color>-<count>` without a time blinked at 0.1 secs instead of
   the intended 0.3 secs default.
@@ -58,7 +60,8 @@ Rewritten from the ground up to match the full
 - CLI options for port and host.
 - Plug and unplug of blink(1) while the server is running.
 
-[Unreleased]: https://github.com/todbot/Blink1Control2/compare/node-blink1-server-v2.0.2...HEAD
+[Unreleased]: https://github.com/todbot/Blink1Control2/compare/node-blink1-server-v2.1.0...HEAD
+[2.1.0]: https://github.com/todbot/Blink1Control2/compare/node-blink1-server-v2.0.2...node-blink1-server-v2.1.0
 [2.0.2]: https://github.com/todbot/Blink1Control2/compare/node-blink1-server-v2.0.1...node-blink1-server-v2.0.2
 [2.0.1]: https://github.com/todbot/Blink1Control2/compare/node-blink1-server-v2.0.0...node-blink1-server-v2.0.1
 [2.0.0]: https://github.com/todbot/Blink1Control2/tree/node-blink1-server-v2.0.0/packages/node-blink1-server
