@@ -14,9 +14,13 @@ var PatternsService = require('./patternsService');
 
 
 // shell splits unquoted paths on spaces. If not a file, could be a command w/ args, so leave alone
-var quotePath = function(path) {
+var makeCommand = function(path) {
     if( !fs.existsSync(path) ) { return path; }
-    if( process.platform === 'win32' ) { return '"' + path + '"'; }
+    if( process.platform === 'win32' ) {
+        // Windows opens .ps1 in Notepad if run directly, and by default won't run them w/o Bypass
+        var powershell = /\.ps1$/i.test(path) ? 'powershell -NoProfile -ExecutionPolicy Bypass -File ' : '';
+        return powershell + '"' + path + '"';
+    }
     return "'" + path.replace(/'/g, "'\\''") + "'";
 };
 
@@ -106,7 +110,7 @@ var ScriptService = {
             var stdoutBuf = '';
             var done = false;
             // 'detached' gives it own process group for killScript(), but on Windows opens a console
-            var child = spawn(quotePath(rule.path), [], { shell: true, detached: process.platform !== 'win32' });
+            var child = spawn(makeCommand(rule.path), [], { shell: true, detached: process.platform !== 'win32' });
             child.on('error', function(err) {
                 if( !done ) { done = true; callback(err.message, null); }
             });

@@ -72,6 +72,35 @@ describe('script paths', function() {
     });
 });
 
+// ─── PowerShell scripts ───────────────────────────────────────────────────────
+
+describe('PowerShell scripts', { skip: !isWin && 'Windows only' }, function() {
+    function makePs1(name, lines) {
+        const file = path.join(dir, name);
+        fs.writeFileSync(file, lines.join('\r\n') + '\r\n');
+        return file;
+    }
+
+    ['plain.ps1', 'upper.PS1', 'with space.ps1', "tod's.ps1", 'a & b (1) [2].ps1', '$HOME `x`.ps1', 'café 日本.ps1'].forEach(function(name) {
+        it('runs: ' + name, async function() {
+            const { error, output } = await testScript(makePs1(name, ['Write-Output "hello"']));
+            assert.equal(error, null);
+            assert.equal(output.trim(), 'hello');
+        });
+    });
+
+    it('gives exit code', async function() {
+        const { error } = await testScript(makePs1('exit.ps1', ['exit 4']));
+        assert.match(error, /exit code 4/);
+    });
+
+    it('thrown error is an error', async function() {
+        const { error } = await testScript(makePs1('throw.ps1', ['throw "oops"']));
+        assert.match(error, /exit code 1/);
+        assert.match(error, /oops/);
+    });
+});
+
 // ─── Test button ──────────────────────────────────────────────────────────────
 
 describe('testRule()', function() {
@@ -186,6 +215,13 @@ describe('runRule() / stop()', function() {
     it('stop() kills program started by script run by script', async function() {
         const inner = makeScript('inner', [lingerCmd, 'echo done']);
         const { pid } = await runThenStop(makeScript('outer', [(isWin ? 'call ' : '') + '"' + inner + '"', 'echo done']));
+        await waitFor('program to be killed', function() { return isDead(pid); });
+    });
+
+    it('stop() kills program started by PowerShell script', { skip: !isWin && 'Windows only' }, async function() {
+        const file = path.join(dir, 'linger.ps1');
+        fs.writeFileSync(file, '& ' + lingerCmd + '\r\n');
+        const { pid } = await runThenStop(file);
         await waitFor('program to be killed', function() { return isDead(pid); });
     });
 
