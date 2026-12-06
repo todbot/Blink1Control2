@@ -31,6 +31,7 @@ var MailService = require('./server/mailService');
 var ScriptService = require('./server/scriptService');
 var TimeService = require('./server/timeService');
 var MqttService = require('./server/mqttService');
+var NetHealthService = require('./server/netHealthService');
 var secrets = require('./secrets');
 
 var isDevelopment = process.env.NODE_ENV === 'development';
@@ -454,6 +455,15 @@ app.on('ready', function () {
     });
   });
 
+  // Network health check test (from netHealthForm.js)
+  ipcMain.handle('netHealthService:test', function(event, rule) {
+    return new Promise(function(resolve) {
+      NetHealthService.testRule(rule, function(error, output) {
+        resolve({ error: error, output: output });
+      });
+    });
+  });
+
   // Mail connection test (from mailForm.js)
   ipcMain.handle('mailService:test', function(event, config) {
     return new Promise(function(resolve) {
@@ -558,6 +568,7 @@ app.on('ready', function () {
     ScriptService.start();
     TimeService.start();
     MqttService.start();
+    NetHealthService.start();
   }, 2000);
 
   // Run startup pattern after a short delay
@@ -608,6 +619,7 @@ app.on('ready', function () {
     'file':     function() { ScriptService.reloadConfig(); },
     'time':     function() { TimeService.reloadConfig(); },
     'mqtt':     function() { MqttService.reloadConfig(); },
+    'nethealth':function() { NetHealthService.reloadConfig(); },
     'apiServer':function() { ApiServer.reloadConfig(config.readSettings('apiServer') || {}); },
     'blink1':   function() { Blink1Service.reloadConfig(config.readSettings('blink1Service') || {}); },
   };

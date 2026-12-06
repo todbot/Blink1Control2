@@ -175,6 +175,8 @@ These pattern names are interpreted directly without needing a pre-defined patte
 | `~blink:<color>-<count>` | `~blink:#ff0000-5` | Blink color N times |
 | `~blink:<color>-<count>-<secs>` | `~blink:#ff0000-5-0.3` | Blink with custom timing |
 | `~pattern:<name>:<patternstr>` | `~pattern:mypatt:3,#ff0000,0.3,0` | Play an inline pattern |
+| `~pattern-play:<name>` | `~pattern-play:mypatt` | Play an existing pattern |
+| `~pattern-stop:<name>` | `~pattern-stop:mypatt` | Stop a playing pattern |
 
 
 ## Examples

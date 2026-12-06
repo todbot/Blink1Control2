@@ -56,6 +56,7 @@
 <li><a href="#72-email">7.2 Email</a></li>
 <li><a href="#73-urls-scripts-and-files">7.3 URLs, Scripts and Files</a></li>
 <li><a href="#74-mqtt">7.4 MQTT</a></li>
+<li><a href="#75-network-health">7.5 Network Health</a></li>
 </ul>
 </li>
 <li><a href="#8-recent-events">8. Recent Events</a></li>
@@ -162,6 +163,10 @@ allowing you to assign different events to different devices.</p>
 <li>e.g. <code>~pattern:good to go:1,#00f300,0.5,0,#000000,0.5,0</code></li>
 </ul>
 </li>
+<li><code>~pattern-play:{patternname}</code> — play an existing pattern<ul>
+<li>e.g. <code>~pattern-play:policecar</code></li>
+</ul>
+</li>
 <li><code>~pattern-stop:{patternname}</code> — stop a currently playing pattern<ul>
 <li>e.g. <code>~pattern-stop:policecar</code></li>
 </ul>
@@ -230,6 +235,26 @@ allowing you to assign different events to different devices.</p>
 <pre><code>mosquitto_pub -h 192.168.1.10 -t home/office/blink1 -m &#39;#00ff00&#39;
 </code></pre>
 <p><strong>Note:</strong> Messages that trigger a color or pattern appear in Recent Events, but connection status and errors do not. If nothing happens when you publish a message, use <strong>Test Connection</strong> to check the broker settings.</p>
+<h3 id="75-network-health">7.5 Network Health</h3>
+<p>The Network Health event source checks a host or website on a regular interval and plays a pattern when it goes down. It can also play a pattern when it comes back up. Use it to watch your website, home server, router, or anything else on the network.</p>
+<p>The Network Health dialog has these fields:</p>
+<ul>
+<li><strong>Rule Name</strong> — a name for this rule. Each rule must have a unique name.</li>
+<li><strong>Check</strong> — the kind of check to do:<ul>
+<li><strong>HTTP / HTTPS</strong> — fetch a URL. The site is up if it answers with a status code below 400. For <code>https://</code> URLs, an invalid or expired certificate counts as down.</li>
+<li><strong>Ping</strong> — ping a host with the computer&#39;s <code>ping</code> command.</li>
+<li><strong>TCP port</strong> — connect to a port on a host, e.g. <code>22</code> for SSH. This is useful for hosts that don&#39;t answer pings.</li>
+</ul>
+</li>
+<li><strong>Target</strong> — what to check: a URL like <code>https://example.com/</code> for HTTP, a host like <code>192.168.1.1</code> for Ping, or <code>host:port</code> like <code>example.com:22</code> for TCP.</li>
+<li><strong>Check every</strong> — how often to check, in seconds.</li>
+<li><strong>Timeout</strong> — how long to wait for an answer before counting the target as down, in seconds.</li>
+<li><strong>Down pattern</strong> — the pattern to play when the target goes down. If it&#39;s a repeating pattern, it&#39;s stopped when the target comes back up.</li>
+<li><strong>Up pattern</strong> — an optional pattern to play when the target comes back up.</li>
+</ul>
+<p>Click <strong>Test</strong> to run the check once and see the result.</p>
+<p>Patterns only play when the target changes from up to down or down to up, not on every check. The Last Value column in the Event Sources list shows the result of the most recent check.</p>
+<p>Checks pause while the computer is offline (e.g. Wi-Fi is off) and for a few seconds after it wakes from sleep, so a laptop going offline doesn&#39;t make every target look down.</p>
 <h2 id="8-recent-events">8. Recent Events</h2>
 <p>The Recent Events panel shows a timestamped text view of events created by event sources. It also shows when Big Buttons are pressed. This can help with time tracking.</p>
 <p><img src="images/000019.png" alt="Recent Events panel"></p>

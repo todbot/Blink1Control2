@@ -49,7 +49,7 @@ var ToolTableList = createReactClass({
             var blink1IdStr = makeBlink1IdStr(rule);
             var lastVal = makeLastValue(rule);
             var description = makeDesc(rule);
-            var type = rule.type;  type = (type==='ifttt')? 'IFTTT' : type;  // FIXME
+            var type = rule.type;  type = (type==='ifttt')? 'IFTTT' : (type==='nethealth')? 'Network Health' : type;  // FIXME
             var rowstyle = (rule.enabled) ? {} : { color:"#999" };
             return (
                 <tr key={index} style={rowstyle} onDoubleClick={this.props.onEditRule.bind(null,index)} >
@@ -98,6 +98,9 @@ var ToolTableList = createReactClass({
             }
             else if( rule.type === 'mqtt' ) {
                 desc = rule.topic + "@" + rule.url;
+            }
+            else if( rule.type === 'nethealth' ) {
+                desc = rule.checkType + ':' + rule.target + ' @' + rule.intervalSecs + 's';
             }
             return desc;
         };

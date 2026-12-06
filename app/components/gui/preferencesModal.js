@@ -118,9 +118,6 @@ saveSettings: function() {
       window.electronAPI.app.send(self.state.hideDockIcon ? 'dockHide' : 'dockShow');
     }
 
-    // FIXME: a hack to get ToolTable to refetch allowMulti pref
-    window.electronAPI.eventer.addStatus({type: 'info', source: 'preferences', text: 'settings updated'});
-
     return true;
   });
 },
@@ -245,7 +242,8 @@ render: function() {
             <div style={sectStyle}>
               <h5><u> Global Shortcut Keys (on restart) </u></h5>
                 <Form horizontal>
-                  <Row className="form-group form-group-sm">
+                  <Row className="form-group form-group-sm"
+                    title="Global key combo to turn blink(1) off, same as the Off button">
                     <Col xs={3}>
                       Reset Alerts
                     </Col>
@@ -271,7 +269,7 @@ render: function() {
               <div style={sectStyle}>
                 <h5><u> blink(1) device use </u></h5>
                   <Form horizontal>
-                    <FormGroup controlId="formHostId" bsSize="small">
+                    <FormGroup controlId="formHostId" bsSize="small" title="First half of your IFTTT key (8 hex digits)">
                       <Col sm={6} componentClass={ControlLabel}>  HostId  </Col>
                       <Col sm={5}>
                         <FormControl
@@ -280,11 +278,12 @@ render: function() {
                       </Col>
                     </FormGroup>
                     <Blink1SerialOption label="Preferred device" defaultText="-use first-"
+                      title="blink(1) to use when a rule or button doesn't pick one"
                       labelColWidth={6} controlColWidth={5} bsSize="small"
                       serial={this.state.blink1ToUse} onChange={this.handleBlink1SerialChange}/>
                     <FormGroup bsSize="small">
                       <Col sm={11}>
-                        <Checkbox
+                        <Checkbox title="Show a 'blink(1) to use' choice in event source rules (needs 2+ devices)"
                           name="allowMultiBlink1" checked={this.state.allowMultiBlink1} onChange={this.handleInputChange}>
                           Use multi blink(1) devices in rules
                         </Checkbox>
@@ -297,13 +296,13 @@ render: function() {
                   <Form horizontal>
                     <FormGroup bsSize="small">
                       <Col sm={11}>
-                        <Checkbox
+                        <Checkbox title="Run a local REST API so other programs can control blink(1)"
                           name="apiServerEnable" checked={this.state.apiServerEnable} onChange={this.handleInputChange} >
                           Start API server
                         </Checkbox>
                       </Col>
                     </FormGroup>
-                    <FormGroup controlId="formPort" bsSize="small">
+                    <FormGroup controlId="formPort" bsSize="small" title="API server port (default 8934)">
                       <Col sm={3} componentClass={ControlLabel}>  port  </Col>
                       <Col sm={7}>
                         <FormControl type="number" placeholder=""
@@ -313,13 +312,13 @@ render: function() {
                     <FormGroup controlId="formHost" bsSize="small">
                       <Col sm={3} componentClass={ControlLabel}>  host  </Col>
                       <Col sm={4}>
-                        <Radio name="apiServerHost" value="localhost"
+                        <Radio name="apiServerHost" value="localhost" title="Only this computer can use the API"
                           checked={this.state.apiServerHost==='localhost'} onChange={this.handleInputChange} >
                           localhost
                         </Radio>
                       </Col>
                       <Col xs={4}>
-                        <Radio name="apiServerHost" value="any"
+                        <Radio name="apiServerHost" value="any" title="Any computer on your network can use the API"
                           checked={this.state.apiServerHost==='any'} onChange={this.handleInputChange} >
                           any
                         </Radio>
@@ -354,6 +353,7 @@ render: function() {
                           Set to Pattern:
                         </Button>
                         <FormControl bsSize="small" componentClass="select"
+                          title="Pattern to store on blink(1) for 'Set to Pattern'"
                           name="nonComputerPattern" value={this.state.nonComputerPattern} onChange={this.handleInputChange} >
                           {this.state.patterns.map( createPatternOption )}
                         </FormControl>
