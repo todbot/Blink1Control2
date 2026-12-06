@@ -158,8 +158,21 @@ var ScriptService = {
     },
 
     // Run a rule once and return the raw output via callback(error, output), without parsing.
+    // A script's stderr is included, and a non-zero exit is an error.
     testRule: function(rule, callback) {
-        this.fetchRule(rule, callback);
+        var stderr = '';
+        var child = this.fetchRule(rule, function(err, output) {
+            if( err || !child ) { callback(err, output); return; }
+            var text = (stderr ? 'stderr: ' + stderr.trim() + '\n' : '') + output;
+            if( child.exitCode !== 0 ) {
+                var why = child.signalCode ? 'killed by ' + child.signalCode : 'exit code ' + child.exitCode;
+                callback(why + '\n' + text, null);
+                return;
+            }
+            callback(null, text);
+        }, function(data) {
+            if( stderr.length < 4096 ) { stderr += data; }
+        });
     },
 
     playPattern: function(pattid,ruleid,blink1id) {
