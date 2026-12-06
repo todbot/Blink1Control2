@@ -2,6 +2,7 @@
 "use strict";
 
 var fs = require('fs');
+var execFile = require('child_process').execFile;
 var needle = require('needle');
 var tinycolor = require('tinycolor2');
 
@@ -17,6 +18,16 @@ var quotePath = function(path) {
     if( !fs.existsSync(path) ) { return path; }
     if( process.platform === 'win32' ) { return '"' + path + '"'; }
     return "'" + path.replace(/'/g, "'\\''") + "'";
+};
+
+// child is just the shell, so kill everything it started too
+var killScript = function(child) {
+    if( process.platform === 'win32' ) {
+        if( child.exitCode !== null ) { return; } // pid may be reused
+        execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, function() {});
+    } else {
+        try { process.kill(-child.pid); } catch(e) {} // negative pid is process group
+    }
 };
 
 var ScriptService = {
@@ -54,7 +65,7 @@ var ScriptService = {
         log.msg("ScriptService.stop");
         this.ruleTimers.map( function(timer) { clearInterval(timer); } );
         this.ruleTimers = [];
-        this.runningScripts.map( function(child) { try { child.kill(); } catch(e) {} } );
+        this.runningScripts.map( killScript );
         this.runningScripts = [];
         this.lastEvents = {};
     },
@@ -94,7 +105,8 @@ var ScriptService = {
             var spawn = require('child_process').spawn;
             var stdoutBuf = '';
             var done = false;
-            var child = spawn(quotePath(rule.path), [], { shell: true });
+            // 'detached' gives it own process group for killScript(), but on Windows opens a console
+            var child = spawn(quotePath(rule.path), [], { shell: true, detached: process.platform !== 'win32' });
             child.on('error', function(err) {
                 if( !done ) { done = true; callback(err.message, null); }
             });
@@ -136,6 +148,7 @@ var ScriptService = {
         log.msg("ScriptService.runRule:",rule.name, rule.type, rule,"timer Ids:",self.ruleTimers);
         try {
             var child = self.fetchRule(rule, function(err, output) {
+                if( child && self.runningScripts.indexOf(child) === -1 ) { return; } // was stopped
                 if( err ) {
                     Eventer.addStatus({type:'error', source:rule.type, id:rule.name, text:err});
                     return;
