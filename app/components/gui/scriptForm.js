@@ -47,7 +47,8 @@ var ScriptForm = createReactClass({
             // patternId: rule.patternId,
             blink1Id: rule.blink1Id || "0",
             path: rule.path || '',
-            intervalSecs: rule.intervalSecs || 10,
+            // older configs have "5 minutes" saved as 360
+            intervalSecs: (Number(rule.intervalSecs) === 360) ? 300 : rule.intervalSecs || 10,
             errormsg: '',
             testOutput: null,
             testError: null,
@@ -176,7 +177,7 @@ var ScriptForm = createReactClass({
                                         <option value="15">15 seconds</option>
                                         <option value="30">30 seconds</option>
                                         <option value="60">1 minute</option>
-                                        <option value="360">5 minutes</option>
+                                        <option value="300">5 minutes</option>
                                     </FormControl>
                                 </Col>
                             </FormGroup>
