@@ -150,6 +150,20 @@ describe('fadeToColor() / getCurrentColor()', function() {
         assert.equal(Blink1Service.getCurrentColor(0, 0).toHexString(), '#0000ff');
     });
 
+    it('getCurrentColor() ledn is 1-based like fadeToColor(), 0 returns LED 1', function() {
+        Blink1Service.fadeToColor(100, '#ff0000', 1, 0);
+        Blink1Service.fadeToColor(100, '#0000ff', 2, 0);
+        assert.equal(Blink1Service.getCurrentColor(0, 1).toHexString(), '#ff0000');
+        assert.equal(Blink1Service.getCurrentColor(0, 2).toHexString(), '#0000ff');
+        assert.equal(Blink1Service.getCurrentColor(0, 0).toHexString(), '#ff0000');
+    });
+
+    it('getCurrentColor() with no ledn returns the last LED set', function() {
+        Blink1Service.fadeToColor(100, '#ff0000', 1, 0);
+        Blink1Service.fadeToColor(100, '#0000ff', 2, 0);
+        assert.equal(Blink1Service.getCurrentColor(0).toHexString(), '#0000ff');
+    });
+
     it('getCurrentMillis() returns the millis passed to fadeToColor()', function() {
         Blink1Service.fadeToColor(750, '#00ff00', 0, 0);
         assert.equal(Blink1Service.getCurrentMillis(0), 750);

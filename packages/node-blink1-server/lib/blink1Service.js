@@ -226,11 +226,9 @@ var Blink1Service = {
 
     getCurrentColor: function(blink1id, ledn) {
         var blink1idx = this.idToBlink1Index(blink1id);
-        if (ledn === undefined) {
-            ledn = currentState[blink1idx].ledn;
-            ledn = (ledn > 0) ? ledn - 1 : ledn;
-        }
-        var color = currentState[blink1idx].colors[ledn];
+        if (ledn === undefined) { ledn = currentState[blink1idx].ledn; }
+        // ledn is 1-based like fadeToColor(); 0 (all) gives LED 1's color
+        var color = currentState[blink1idx].colors[(ledn > 0) ? ledn - 1 : 0];
         return color !== undefined ? color : tinycolor('#000000');
     },
 

@@ -12,6 +12,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A device id of `'0'` (string) now means the default device
   (`blink1ToUse`) instead of always the first device. Numeric `0` still
   means the first device.
+- `/blink1/lastColor` treated `ledn` as 0-based, unlike `fadeToRGB`; now
+  `1` = top, `2` = bottom, and `0` returns LED 1's color.
+  ([#245](https://github.com/todbot/Blink1Control2/issues/245))
 
 ## [2.0.2] - 2026-11-26
 

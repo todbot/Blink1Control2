@@ -110,6 +110,14 @@ describe('color endpoints', function() {
         assert.equal(body.status, 'success');
     });
 
+    it('GET /blink1/lastColor ledn matches fadeToRGB ledn (1=top, 2=bottom)', async function() {
+        await get('/blink1/fadeToRGB?rgb=%23ff0000&time=0.1&ledn=1');
+        await get('/blink1/fadeToRGB?rgb=%230000ff&time=0.1&ledn=2');
+        assert.equal((await get('/blink1/lastColor?ledn=1')).body.lastColor, '#ff0000');
+        assert.equal((await get('/blink1/lastColor?ledn=2')).body.lastColor, '#0000ff');
+        assert.equal((await get('/blink1/lastColor?ledn=0')).body.lastColor, '#ff0000');
+    });
+
     it('GET /blink1/lastColor tracks /blink1/off', async function() {
         await get('/blink1/off');
         const { body } = await get('/blink1/lastColor');

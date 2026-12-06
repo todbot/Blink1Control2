@@ -124,7 +124,7 @@ All endpoints are HTTP GET. Query parameters use standard URL encoding.
 | Endpoint | Description |
 |----------|-------------|
 | `GET /blink1/fadeToRGB?rgb=<hex>&time=<secs>` | Fade to a specific color |
-| `GET /blink1/lastColor` | Return current color state |
+| `GET /blink1/lastColor` | Return current color (`ledn=1`/`2` for one LED; `0` gives LED 1's color) |
 | `GET /blink1/on` | Fade to white |
 | `GET /blink1/off` | Fade to black (stops any playing pattern) |
 | `GET /blink1/red` | Named color shortcuts |
