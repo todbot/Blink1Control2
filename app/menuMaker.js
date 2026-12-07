@@ -44,11 +44,16 @@ var MenuMaker = {
             { type: 'separator' }
         ]);
 
-        // Dock menu (macOS): same as tray but without Quit
+        // Dock menu (macOS): same as tray but without the items added below
         var dockTemplate = trayTemplate.concat();
 
-        // Tray gets the Quit item too
+        // Mac has no main menu if Dock icon is hidden, so put these in the tray too
         trayTemplate = trayTemplate.concat([
+            { label: 'About ' + myname,
+              clickSpec: { target: 'main', action: 'openAboutWindow' } },
+            { label: 'Check for Updates...',
+              clickSpec: { target: 'main', action: 'checkForUpdates' } },
+            { type: 'separator' },
             { label: 'Quit',
               clickSpec: { target: 'main', action: 'quitnow' } }
         ]);
