@@ -32,7 +32,8 @@ async function startApp(testFile) {
     config.startup.startMinimized = true;   // window stays hidden
     config.startup.hideDockIcon = true;
     config.eventServices.iftttService.enabled = false;
-    config.eventRules = [];
+    config.eventRules = [{ type: 'ifttt', name: 'unplugged', enabled: false, actionType: 'play-pattern',
+        patternId: 'policecar', blink1Id: 'CCCC3333' }];
     fs.writeFileSync(configFile, JSON.stringify(config, null, 2));
 
     const args = [

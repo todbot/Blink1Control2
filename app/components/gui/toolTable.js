@@ -147,6 +147,10 @@ var ToolTable = createReactClass({
             // clone so form works on a copy. FIXME: needed?
             workingRule = Object.assign({}, this.state.rules[this.state.workingIndex] );
         }
+        // rule already uses a particular blink(1), so let it be changed
+        if( workingRule.blink1Id && workingRule.blink1Id !== "0" ) {
+            allowMultiBlink1 = true;
+        }
         if( workingRule.passwordHash ) {
             workingRule.password = window.electronAPI.secrets.decrypt( workingRule.passwordHash ) || '';
         }

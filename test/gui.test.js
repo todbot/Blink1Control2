@@ -225,11 +225,12 @@ describe('event sources', function() {
     });
 
     guiTest('Cancel adds nothing', async function() {
+        const before = app.config().eventRules;
         await openNew('Add IFTTT');
         await setField('name', 'nope');
         await app.click(button('Cancel'));
         await modalClosed();
-        assert.deepEqual(app.config().eventRules, []);
+        assert.deepEqual(app.config().eventRules, before);
     });
 });
 
@@ -336,6 +337,31 @@ describe('preferences', function() {
         await fieldIs('allowMultiBlink1', false);
         await fieldIs('apiServerPort', 8999);
         await fieldIs('shortcutPrefix', 'Alt');
+        await app.click(button('Cancel'));
+        await modalClosed();
+    });
+
+    // allowMultiBlink1 is off now
+    guiTest('rule can stop using a blink(1) that is unplugged', async function() {
+        const openRule = async () => {
+            await app.doubleClick(ruleRow('unplugged'));
+            await app.waitFor('dialog', `!!${modal}`);
+        };
+        const saved = () => app.config().eventRules.find(r => r.name === 'unplugged').blink1Id;
+
+        await openRule();
+        await fieldIs('blink1Id', 'CCCC3333');
+        const isUnplugged = () => app.js(`!!${withText('.modal-dialog small', 'not connected')}`);
+        assert.ok(await isUnplugged());
+        await app.select(field('blink1Id'), '-use default-');
+        await fieldIs('blink1Id', '-use default-');
+        assert.ok(!await isUnplugged());
+        await app.click(button('OK'));
+        await modalClosed();
+        await waitFor('rule to be saved', () => saved() === '0');
+
+        await openRule();
+        await fieldIs('blink1Id', '(missing)'); // back to normal
         await app.click(button('Cancel'));
         await modalClosed();
     });

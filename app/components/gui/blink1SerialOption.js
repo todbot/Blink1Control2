@@ -40,18 +40,22 @@ var Blink1SerialOption = createReactClass({
         var createBlink1SerialOption = function(item,idx) {
             return ( <option key={idx} value={item}>{item}</option> );
         };
+        var serial = this.state.serial;
         var serials = window.electronAPI.blink1.getAllSerials();
-        serials = serials.slice(); //copy so we can add defaultText
+        serials = serials.slice(); //copy so we can add to it
         serials.unshift( this.props.defaultText );
+        var unplugged = serial && serial !== "0" && !serials.includes(serial);
+        if( unplugged ) { serials.push( serial ); }
 
         return (
             <FormGroup controlId="formBlink1Serial" bsSize={this.props.bsSize} title={this.props.title} >
                 <Col sm={this.props.labelColWidth} componentClass={ControlLabel}> {this.props.label} </Col>
                 <Col sm={this.props.controlColWidth}>
                     <FormControl componentClass="select" width={7}
-                        value={this.state.serial} onChange={this.handleChange} >
+                        value={serial} onChange={this.handleChange} >
                         {serials.map( createBlink1SerialOption )}
                     </FormControl>
+                    {unplugged && <small>not connected</small>}
                 </Col>
             </FormGroup>
         );
