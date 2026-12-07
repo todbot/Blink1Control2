@@ -5,7 +5,7 @@ npm run test:gui
 ```
 
 This builds the GUI, runs a copy of the app, and clicks on things in it to see
-if they work. It takes about 30 seconds. Run it before releases, after updating
+if they work. It takes about 45 seconds. Run it before releases, after updating
 packages, and after changing the GUI.
 
 It's separate from `npm test` because it's slower, and more likely to fail when
@@ -27,9 +27,10 @@ Node has `fetch` and `WebSocket` built in (v22+), so there's nothing to install.
 
 The copy of the app uses a temporary settings folder (`--user-data-dir`), so it
 can't mess up your real settings and can run alongside your normal app. Its
-window is hidden, and it ignores your blink(1)s, keychain, login items, and
-shortcut keys. Errors that would normally pop up in a dialog make the test fail
-instead. You may see its tray icon.
+window is hidden, it has two pretend blink(1)s instead of using your real ones,
+and it leaves your keychain, login items, and shortcut keys alone. Errors that
+would normally pop up in a dialog make the test fail instead. You may see its
+tray icon.
 
 ## When a test fails
 

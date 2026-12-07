@@ -59,6 +59,7 @@ var MailForm = createReactClass({
             triggerType: rule.triggerType || 'unread',
             triggerVal: rule.triggerVal || '1' ,
             triggerOff: rule.triggerOff || false,
+            blink1Id: rule.blink1Id || "0",
             errormsg: '',
             testOutput: null,
             testError: null,

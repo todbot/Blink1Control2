@@ -14,11 +14,15 @@ dialog.showErrorBox = (title, text) => console.error('UNCAUGHT', title, text);
 // file dialogs pick this file right away
 dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [process.env.GUI_TEST_FILE] });
 
-// no real blink(1)s, so they don't light up
+// pretend blink(1)s, so real ones don't light up
+class FakeBlink1 {
+    static devices() { return ['aaaa1111', 'bbbb2222']; }
+    fadeToRGB() {}
+    close() {}
+}
 const load = Module._load;
 Module._load = function(request) {
-    if (request === 'node-blink1') { return { devices: () => [] }; }
-    return load.apply(this, arguments);
+    return (request === 'node-blink1') ? FakeBlink1 : load.apply(this, arguments);
 };
 
 // don't change the computer's settings, take over its shortcut keys, or open its browser

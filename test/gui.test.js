@@ -20,6 +20,7 @@ before(async function() {
     fs.writeFileSync(scriptFile, isWin ? '@echo off\r\necho hello\r\n' : '#!/bin/sh\necho hello\n', { mode: 0o755 });
     app = await startApp(scriptFile);
     await app.waitFor('GUI', `!!${patternRow('policecar')}`);
+    await app.waitFor('blink(1)s', `document.body.innerText.includes('devices connected')`);
 });
 
 after(async function() {
@@ -72,7 +73,8 @@ const ruleRow = (name) => `[...document.querySelectorAll('tr')].find(tr => tr.ce
 // ─── Filling in dialogs ───
 
 // Fields are found by name, or for radio buttons without one, by value
-const field = (name, value) => `(${modal}.querySelector('[name="${name}"]:not([type=radio]):not(:disabled)') ||
+const field = (name, value) => (name === 'blink1Id') ? `${modal}.querySelector('#formBlink1Serial')` :
+    `(${modal}.querySelector('[name="${name}"]:not([type=radio]):not(:disabled)') ||
     ${modal}.querySelector('input[type=radio][value="${value}"]'))`;
 
 async function setField(name, value) {
@@ -104,7 +106,7 @@ async function fieldIs(name, value) {
 describe('app', function() {
     guiTest('starts up', async function() {
         const text = await app.js('document.body.innerText');
-        for (const s of ['Device', 'Recent Events', 'Color Picker', 'Color Patterns', 'Event Sources', 'no device connected']) {
+        for (const s of ['Device', 'Recent Events', 'Color Picker', 'Color Patterns', 'Event Sources', '2 devices connected']) {
             assert.ok(text.includes(s), 'missing "' + s + '"');
         }
     });
@@ -136,6 +138,11 @@ describe('event sources', function() {
     ];
     const isOn = `!!${modal}.querySelector('.bootstrap-switch-on')`;
     const saved = (rule) => app.config().eventRules.find(r => r.name === rule.fields.name);
+    const openNew = async (add) => {
+        await app.click(`[...document.querySelectorAll('button')].find(b => b.innerText.includes('add event source'))`);
+        await app.click(withText('li', add));
+        await app.waitFor('dialog', `!!${modal}`);
+    };
 
     before(async function() {
         await app.click(`[...document.querySelectorAll('a')].find(a => a.innerText.includes('Event Sources'))`);
@@ -143,15 +150,13 @@ describe('event sources', function() {
 
     rules.forEach(function(rule) {
         const eachField = async (func) => {
-            for (const [name, value] of Object.entries(rule.fields)) {
+            for (const [name, value] of Object.entries({ ...rule.fields, blink1Id: 'AAAA1111' })) {
                 await func(name, (typeof value === 'function') ? value() : value);
             }
         };
 
         guiTest(rule.type + ': add, reopen, and delete', async function() {
-            await app.click(`[...document.querySelectorAll('button')].find(b => b.innerText.includes('add event source'))`);
-            await app.click(withText('li', rule.add));
-            await app.waitFor('dialog', `!!${modal}`);
+            await openNew(rule.add);
             await eachField(setField);
 
             if (rule.test) {
@@ -185,6 +190,24 @@ describe('event sources', function() {
             await eachField(fieldIs);
             assert.ok(!await app.js(isOn), 'should still be disabled');
 
+            // new rules shouldn't start with this one's settings
+            await app.click(button('Cancel'));
+            await modalClosed();
+            await openNew(rule.add);
+            assert.notEqual(await getField('name'), rule.fields.name);
+            assert.equal(await getField('blink1Id'), '-use default-');
+            await app.click(button('Cancel'));
+            await modalClosed();
+
+            // saving without changing anything shouldn't change anything
+            await app.doubleClick(ruleRow(rule.fields.name));
+            await app.waitFor('dialog', `!!${modal}`);
+            await app.click(button('OK'));
+            await modalClosed();
+            await app.doubleClick(ruleRow(rule.fields.name));
+            await app.waitFor('dialog', `!!${modal}`);
+            await eachField(fieldIs);
+
             await app.click(button('Delete'));
             await modalClosed();
             await app.waitFor('rule gone from list', `!${ruleRow(rule.fields.name)}`);
@@ -193,8 +216,7 @@ describe('event sources', function() {
     });
 
     guiTest('Cancel adds nothing', async function() {
-        await app.click(`[...document.querySelectorAll('button')].find(b => b.innerText.includes('add event source'))`);
-        await app.click(withText('li', 'Add IFTTT'));
+        await openNew('Add IFTTT');
         await setField('name', 'nope');
         await app.click(button('Cancel'));
         await modalClosed();
@@ -259,10 +281,24 @@ describe('color patterns', function() {
         assert.equal(saved(), '3,#0000ff,0.1,0,#0000ff,0.1,0');
     });
 
+    guiTest('rename', async function() {
+        const others = app.config().patterns.length - 1;
+        const id = app.config().patterns.find(p => p.name === name).id;
+        await patternMenu(name, 'Edit pattern');
+        await app.fill(`${patternRow(name)}.querySelector('input')`, 'renamed');
+        await app.click(`${patternRow('renamed')}.querySelector('.fa-check')`);
+        await app.waitFor('done editing', `!!${patternRow('renamed')}.querySelector('.caret')`);
+        const renamed = await waitFor('pattern to be saved', () => app.config().patterns.find(p => p.name === 'renamed'));
+        assert.equal(renamed.id, id, 'id should stay the same, as rules use it');
+        assert.equal(saved(), undefined, 'old one should be gone');
+        assert.equal(app.config().patterns.length, others + 1);
+        assert.ok(await app.js(`!${patternRow(name)}`));
+    });
+
     guiTest('delete', async function() {
-        await patternMenu(name, 'Delete pattern');
-        await app.waitFor('pattern gone', `!${patternRow(name)}`);
-        assert.equal(saved(), undefined);
+        await patternMenu('renamed', 'Delete pattern');
+        await app.waitFor('pattern gone', `!${patternRow('renamed')}`);
+        assert.ok(!app.config().patterns.some(p => p.name === 'renamed'));
     });
 });
 
