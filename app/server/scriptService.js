@@ -21,7 +21,8 @@ var makeCommand = function(path) {
         var powershell = /\.ps1$/i.test(path) ? 'powershell -NoProfile -ExecutionPolicy Bypass -File ' : '';
         return powershell + '"' + path + '"';
     }
-    return "'" + path.replace(/'/g, "'\\''") + "'";
+    // 'exec' or else Linux's dash turns signals into exit codes
+    return "exec '" + path.replace(/'/g, "'\\''") + "'";
 };
 
 // child is just the shell, so kill everything it started too
