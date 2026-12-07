@@ -82,11 +82,6 @@ ipcRenderer.on('showPreferences', function() {
     busEmit('showPreferences');
 });
 
-// ── Pure helper replicated from patternsService ────────────────────
-function generateIdSync(pattern) {
-    return pattern.name.toLowerCase().replace(/\W+/g, '');
-}
-
 // ── contextBridge ─────────────────────────────────────────────────
 contextBridge.exposeInMainWorld('electronAPI', {
 
@@ -153,7 +148,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
             var p = patternsState.allPatterns.find(function(p) { return p.id === id; });
             return p ? p.name : null;
         },
-        generateId:            function(pattern) { return generateIdSync(pattern); },
         // Commands (fire-and-forget)
         playPatternFrom:  function(source, id, blink1id) {
             ipcRenderer.send('patterns:playPatternFrom', source, id, blink1id);

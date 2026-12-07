@@ -43,7 +43,7 @@ var PatternView = createReactClass({
         log.msg('PatternView.onNameChange field,value', field, value);
         var pattern = this.state.pattern;
         pattern.name = value;
-        pattern.id = window.electronAPI.patterns.generateId(pattern);  // regenerate id on name change
+        // id stays the same, since rules & buttons use it
         this.setState( {pattern: pattern});
     },
     onAddSwatch: function() {

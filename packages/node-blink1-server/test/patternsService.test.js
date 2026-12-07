@@ -82,6 +82,18 @@ describe('savePattern() / deletePattern()', function() {
         assert.ok(p && typeof p.id === 'string' && p.id.length > 0);
     });
 
+    it('savePattern() assigns an id not used by another pattern', function() {
+        const make = function(name) {
+            return { name: name, repeats: 1, playing: false, colors: [{ rgb: '#0000ff', time: 0.2, ledn: 0 }] };
+        };
+        ['same name', 'same name', 'same name', 'policecar'].forEach(function(name) {
+            PatternsService.savePattern(make(name));
+        });
+        const ids = PatternsService.getAllPatterns().map(function(p) { return p.id; });
+        assert.equal(new Set(ids).size, ids.length, 'duplicate ids: ' + ids);
+        assert.ok(ids.includes('samename'), 'first one should not be changed');
+    });
+
     it('savePattern() updates existing pattern by id', function() {
         const p = PatternsService.getAllPatterns().find(function(p) { return p.name === 'unit-save'; });
         p.repeats = 5;
@@ -182,6 +194,24 @@ describe('playPatternFrom()', function() {
         const patt = PatternsService.getPatternById('~blink:#ff0000-3');
         assert.equal(patt.repeats, 3);
         assert.deepEqual(patt.colors.map(function(c) { return c.time; }), [0.3, 0.3]);
+    });
+
+    it('~pattern-stop: meta-pattern stops by name or id', function() {
+        PatternsService.savePattern({
+            name: 'New Name', id: 'oldname', repeats: 0, playing: false,
+            colors: [{ rgb: '#ff0000', time: 0.1, ledn: 0 }, { rgb: '#000000', time: 0.1, ledn: 0 }],
+        });
+        try {
+            ['New Name', 'oldname'].forEach(function(which) {
+                PatternsService.playPatternFrom('test', 'New Name');
+                assert.ok(PatternsService.getPatternById('oldname').playing);
+                assert.equal(PatternsService.playPatternFrom('test', '~pattern-stop:' + which), 'oldname');
+                assert.ok(!PatternsService.getPatternById('oldname').playing, 'not stopped by ' + which);
+            });
+        } finally {
+            PatternsService.stopAllPatterns();
+            PatternsService.deletePattern('oldname');
+        }
     });
 
     it('~pattern: meta-pattern plays an inline pattern string', function() {

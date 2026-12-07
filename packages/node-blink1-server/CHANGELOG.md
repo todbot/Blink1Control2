@@ -6,6 +6,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- New patterns could get the same id as an existing one, if their names were
+  similar enough.
+- `~pattern-stop:<name>` only worked if the pattern's id matched its name.
+
 ## [2.1.0] - 2026-12-06
 
 ### Fixed

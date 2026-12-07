@@ -179,7 +179,10 @@ var PatternsService = {
             if (idx === -1) { patternsUser.unshift(pattern); }
             else            { patternsUser.splice(idx, 1, pattern); }
         } else {
-            pattern.id = _generateId(pattern);
+            var baseId = _generateId(pattern), n = 1;
+            var hasSameId = function(p) { return p.id === pattern.id; };
+            pattern.id = baseId;
+            while (this.getAllPatterns().some(hasSameId)) { pattern.id = baseId + (++n); }
             patternsUser.unshift(pattern);
         }
         this.savePatterns();
@@ -302,7 +305,7 @@ var PatternsService = {
                 pattid = patt.id;
             } else if (pattid.startsWith('~pattern-stop:')) {
                 patternstr = pattid.substring(pattid.lastIndexOf(':') + 1);
-                return PatternsService.stopPatternFrom(source, patternstr, blink1Id);
+                return PatternsService.stopPatternFrom(source, PatternsService.getIdForName(patternstr) || patternstr, blink1Id);
             } else if (pattid.startsWith('~pattern-play:')) {
                 pattid = pattid.substring(pattid.lastIndexOf(':') + 1);
             } else if (pattid.startsWith('~pattern:')) {
