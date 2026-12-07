@@ -57,6 +57,7 @@
 <li><a href="#73-urls-scripts-and-files">7.3 URLs, Scripts and Files</a></li>
 <li><a href="#74-mqtt">7.4 MQTT</a></li>
 <li><a href="#75-network-health">7.5 Network Health</a></li>
+<li><a href="#76-alarm">7.6 Alarm</a></li>
 </ul>
 </li>
 <li><a href="#8-recent-events">8. Recent Events</a></li>
@@ -276,8 +277,23 @@ allowing you to assign different events to different devices.</p>
 <li><strong>Up pattern</strong> — an optional pattern to play when the target comes back up.</li>
 </ul>
 <p>Click <strong>Test</strong> to run the check once and see the result.</p>
-<p>Patterns only play when the target changes from up to down or down to up, not on every check. The Last Value column in the Event Sources list shows the result of the most recent check.</p>
+<p>Patterns only play when the target changes from up to down or down to up, not on every check. The &quot;Last event&quot; column in the Event Sources list shows the result of the most recent check.</p>
 <p>Checks pause while the computer is offline (e.g. Wi-Fi is off) and for a few seconds after it wakes from sleep, so a laptop going offline doesn&#39;t make every target look down.</p>
+<h3 id="76-alarm">7.6 Alarm</h3>
+<p>The Alarm event source plays a pattern at a certain time. Use it as a daily reminder, an hourly chime, or a timer.</p>
+<p><img src="images/000024.png" alt="Alarm event source dialog"></p>
+<p>The Alarm dialog has these fields:</p>
+<ul>
+<li><strong>Rule Name</strong> — a name for this rule. Each rule must have a unique name.</li>
+<li><strong>Trigger when</strong> — when to play the pattern:<ul>
+<li><strong>every hour</strong> — at this many minutes past the hour, e.g. <code>30</code> for 1:30, 2:30, and so on.</li>
+<li><strong>every day</strong> — at this time each day.</li>
+<li><strong>elapsed time</strong> — this many minutes after you click <strong>OK</strong>. Afterwards, disable or delete the rule, or it will play again at the same time each day.</li>
+</ul>
+</li>
+<li><strong>Pattern</strong> — the pattern to play.</li>
+</ul>
+<p><strong>Note:</strong> Alarms don&#39;t go off if Blink1Control2 isn&#39;t running or the computer is asleep.</p>
 <h2 id="8-recent-events">8. Recent Events</h2>
 <p>The Recent Events panel shows a timestamped text view of events created by event sources. It also shows when Big Buttons are pressed. This can help with time tracking.</p>
 <p><img src="images/000019.png" alt="Recent Events panel"></p>

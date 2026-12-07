@@ -317,10 +317,26 @@ The Network Health dialog has these fields:
 
 Click **Test** to run the check once and see the result.
 
-Patterns only play when the target changes from up to down or down to up, not on every check. The Last Value column in the Event Sources list shows the result of the most recent check.
+Patterns only play when the target changes from up to down or down to up, not on every check. The "Last event" column in the Event Sources list shows the result of the most recent check.
 
 Checks pause while the computer is offline (e.g. Wi-Fi is off) and for a few seconds after it wakes from sleep, so a laptop going offline doesn't make every target look down.
 
+### 7.6 Alarm
+
+The Alarm event source plays a pattern at a certain time. Use it as a daily reminder, an hourly chime, or a timer.
+
+![Alarm event source dialog](images/000024.png)
+
+The Alarm dialog has these fields:
+
+- **Rule Name** — a name for this rule. Each rule must have a unique name.
+- **Trigger when** — when to play the pattern:
+  - **every hour** — at this many minutes past the hour, e.g. `30` for 1:30, 2:30, and so on.
+  - **every day** — at this time each day.
+  - **elapsed time** — this many minutes after you click **OK**. Afterwards, disable or delete the rule, or it will play again at the same time each day.
+- **Pattern** — the pattern to play.
+
+**Note:** Alarms don't go off if Blink1Control2 isn't running or the computer is asleep.
 
 ## 8. Recent Events
 
