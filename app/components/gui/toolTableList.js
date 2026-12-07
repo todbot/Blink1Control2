@@ -146,15 +146,17 @@ var ToolTableList = createReactClass({
                 <div style={{padding:10}} hidden={this.props.rules.length}>
                     <h3> Click 'add event source' to begin! </h3>
                 </div>
-                <Table bordered condensed hover style={{fontSize:"0.9em"}} hidden={this.props.rules.length===0}>
+                {/* fixed layout & wrapping so long text can't push edit button out of view */}
+                <Table bordered condensed hover hidden={this.props.rules.length===0}
+                    style={{fontSize:"0.9em", tableLayout:'fixed', overflowWrap:'anywhere'}}>
                     <thead>
                         <tr style={{lineHeight:"100%"}}>
-                            <th style={{width:140}}>Name</th>
-                            <th style={{width:225}}>Description</th>
-                            <th style={{width: 30}}>Type</th>
-                            <th style={{width:130}}>Pattern</th>
-                            <th style={{width:150}}>Last event</th>
-                            <th style={{width: 30}}> </th>
+                            <th style={{width:120}}>Name</th>
+                            <th>Description</th>
+                            <th style={{width: 65}}>Type</th>
+                            <th style={{width:125}}>Pattern</th>
+                            <th style={{width:100}}>Last event</th>
+                            <th style={{width: 32}}> </th>
                         </tr>
                     </thead>
                     <tbody>
