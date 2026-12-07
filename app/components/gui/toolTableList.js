@@ -88,12 +88,12 @@ var ToolTableList = createReactClass({
             }
             else if( rule.type === 'time' ) {
                 if( rule.alarmType === 'countdown' ) {
-                    desc = 'countdown to ' + rule.alarmHours +':'+ rule.alarmMinutes;
+                    desc = 'countdown' + (rule.alarmAt ? ' to ' + moment(rule.alarmAt).format('LT') : '');
                 }
                 else if( rule.alarmType === 'hourly' ) {
                     desc = rule.alarmType + ' @ ' + rule.alarmMinutes + ' minutes';
                 } else {
-                    desc = rule.alarmType + ' @ ' + rule.alarmHours + ':' + rule.alarmMinutes + ' ' + rule.alarmTimeMode;
+                    desc = rule.alarmType + ' @ ' + rule.alarmHours + ':' + String(rule.alarmMinutes).padStart(2,'0') + ' ' + rule.alarmTimeMode;
                 }
             }
             else if( rule.type === 'mqtt' ) {

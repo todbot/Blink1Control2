@@ -224,6 +224,55 @@ describe('event sources', function() {
         });
     });
 
+    describe('alarm', function() {
+        const row = (type) => `${modal}.querySelector('input[value=${type}]').closest('.form-group')`;
+        const num = (type, idx) => `${row(type)}.querySelectorAll('input[type=number]')[${idx}]`;
+        const saved = () => app.config().eventRules.find(r => r.name === 'my alarm') || {};
+        const reopen = async () => {
+            await app.doubleClick(ruleRow('my alarm'));
+            await app.waitFor('dialog', `!!${modal}`);
+        };
+        const ok = async () => {
+            await app.click(button('OK'));
+            await modalClosed();
+        };
+
+        guiTest('on the hour', async function() {
+            await openNew('Add Alarm');
+            await setField('name', 'my alarm');
+            await app.click(`${row('daily')}.querySelector('input[value=daily]')`);
+            await app.fill(num('daily', 0), 5);
+            await app.fill(num('daily', 1), 0);
+            await app.click(`${row('daily')}.querySelector('input[value=pm]')`);
+            await ok();
+            await waitFor('alarm to be saved', () => saved().alarmMinutes === 0);
+            assert.match(await app.js(`${ruleRow('my alarm')}.innerText`), /daily @ 5:00 pm/);
+
+            await reopen();
+            assert.equal(await app.js(`Number(${num('daily', 1)}.value)`), 0);
+            await setField('patternId', 'policecar');
+            await ok();
+            await waitFor('alarm to be saved', () => saved().patternId === 'policecar');
+            assert.equal(saved().alarmMinutes, 0);
+        });
+
+        guiTest('elapsed time', async function() {
+            await reopen();
+            await app.fill(num('countdown', 0), 10); // without clicking radio button first
+            await ok();
+            await waitFor('alarm to be saved', () => saved().alarmType === 'countdown');
+            const secsLeft = (saved().alarmAt - Date.now()) / 1000;
+            assert.ok(secsLeft > 590 && secsLeft <= 600, 'secsLeft: ' + secsLeft);
+            assert.match(await app.js(`${ruleRow('my alarm')}.innerText`), /countdown to \d+:\d\d [AP]M/);
+
+            await reopen();
+            assert.equal(await app.js(`${num('countdown', 0)}.value`), '10');
+            await app.click(button('Delete'));
+            await modalClosed();
+            await waitFor('alarm to be deleted', () => !saved().name);
+        });
+    });
+
     guiTest('Cancel adds nothing', async function() {
         const before = app.config().eventRules;
         await openNew('Add IFTTT');

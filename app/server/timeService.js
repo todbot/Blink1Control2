@@ -83,6 +83,8 @@ var TimeService = {
     // called every interval
     checkTime: function() {
         var now = new Date();
+        var lastCheck = this.lastCheck;
+        this.lastCheck = now.getTime();
         this.rules.map( function(rule) {
             if( !rule.enabled ) { return; }
             // log.msg("TimeService.checkTime: rule=",rule);
@@ -116,11 +118,8 @@ var TimeService = {
                 }
             }
             else if( rule.alarmType === 'countdown' ) {
-                log.msg("TimeService.checkTime: countdown:", rHour,rMin,rSec, " - ", now.getHours(),now.getMinutes(),now.getSeconds());
-                if( now.getHours() === rHour &&
-                    now.getMinutes() === rMin &&
-                    now.getSeconds() === rSec ) {
-					// how to turn off?
+                // only goes off once, since alarmAt is the date too
+                if( rule.alarmAt > lastCheck && rule.alarmAt <= now.getTime() ) {
                     Eventer.addStatus( {type:'trigger', source:'time', id:rule.name, text:'countdown alarm' });
                     PatternsService.playPatternFrom( rule.name, rule.patternId, rule.blink1Id );
                 }

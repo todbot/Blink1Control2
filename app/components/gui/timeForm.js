@@ -1,7 +1,5 @@
 "use strict";
 
-var moment = require('moment');
-
 var React = require('react');
 var createReactClass = require('create-react-class');
 var PropTypes = require('prop-types');
@@ -47,7 +45,7 @@ var TimeForm = createReactClass({
             name: rule.name || '',
             alarmType: rule.alarmType || 'hourly',
             alarmHours: rule.alarmHours || 8,
-            alarmMinutes: rule.alarmMinutes || 15,
+            alarmMinutes: rule.alarmMinutes ?? 15, // can be 0
             alarmTimeMode: rule.alarmTimeMode || 'am', // 'pm' or '24'
             actionType: 'play-pattern',
             patternId: rule.patternId || (nextProps.patterns.length ? nextProps.patterns[0].id : '') || '',
@@ -55,15 +53,11 @@ var TimeForm = createReactClass({
          });
     },
     handleClose: function() {
-        var state = this.state;
-        // adjust countdown time to be proper time in the future
-        if( state.alarmType === 'countdown' ) {
-            var newTime = moment(); // now
-            newTime = newTime.add(state.alarmMinutes,'minutes');
-            state.alarmHours = newTime.hours();
-            state.alarmMinutes = newTime.minutes();
+        var rule = Object.assign({}, this.state);
+        if( rule.alarmType === 'countdown' ) {
+            rule.alarmAt = Date.now() + (rule.alarmMinutes * 60 * 1000);
         }
-        this.props.onSave(state);
+        this.props.onSave(rule);
     },
     handleBlink1SerialChange: function(blink1Id) {
         this.setState({blink1Id: blink1Id});
@@ -168,7 +162,7 @@ var TimeForm = createReactClass({
                                 </Col>
                             </FormGroup>
 
-                            <FormGroup controlId="formTriggerC" onClick={this.setCoundtdown}>
+                            <FormGroup controlId="formTriggerC" onClick={this.setCountdown}>
                                 <Col sm={3} componentClass={ControlLabel}>  </Col>
                                 <Col sm={8}>
                                     <input type="radio" name="countdown" value="countdown"

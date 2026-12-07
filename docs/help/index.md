@@ -333,10 +333,10 @@ The Alarm dialog has these fields:
 - **Trigger when** — when to play the pattern:
   - **every hour** — at this many minutes past the hour, e.g. `30` for 1:30, 2:30, and so on.
   - **every day** — at this time each day.
-  - **elapsed time** — this many minutes after you click **OK**. Afterwards, disable or delete the rule, or it will play again at the same time each day.
+  - **elapsed time** — this many minutes after you click **OK**. It only plays once. To restart it, edit the rule and click **OK** again.
 - **Pattern** — the pattern to play.
 
-**Note:** Alarms don't go off if Blink1Control2 isn't running or the computer is asleep.
+**Note:** Alarms don't go off if Blink1Control2 isn't running or the computer is asleep. An "elapsed time" alarm goes off when the computer wakes up.
 
 ## 8. Recent Events
 
