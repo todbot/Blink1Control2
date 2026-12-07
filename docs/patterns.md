@@ -10,7 +10,7 @@ special name that makes a new pattern on the spot, like `~blink:red-3`.
 | Meta-pattern | Example | What it does |
 |---|---|---|
 | `#{hexcolor}` | `#ff0033` | change to a color |
-| `~off` | `~off` | stop all patterns and turn off |
+| `~off` | `~off` | stop all patterns and turn off all blink(1)s |
 | `~blink:{color}-{count}` | `~blink:red-3` | blink a color some number of times |
 | `~blink:{color}-{count}-{secs}` | `~blink:#ff00ff-5-0.2` | same, and set the on & off time |
 | `~pattern:{name}:{patternstring}` | `~pattern:bob:3,#ff00ff,0.5,0` | make a new pattern and play it |
@@ -74,6 +74,6 @@ There are some to try in [examples](examples/).
 - Pattern names must match exactly, including upper & lowercase.
 - When a pattern ends or is stopped, the blink(1) stays at the pattern's last
   color. To end with it off, make the last color `#000000`.
+- If a rule is set to use a particular blink(1), `~off` only turns off that one.
 - For `~pattern`, the name can't have a `:` in it, and shouldn't be the name of
-  another pattern, or that one will play instead. This includes the same
-  `~pattern` if it's still playing, so use `~pattern-stop` first to change it.
+  a pattern in Blink1Control2, or that one will play instead.

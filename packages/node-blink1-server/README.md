@@ -171,7 +171,7 @@ These pattern names are interpreted directly without needing a pre-defined patte
 | Name | Example | Description |
 |------|---------|-------------|
 | `#rrggbb` | `#ff00ff` | Fade to that hex color |
-| `~off` | | Stop all patterns and fade to black |
+| `~off` | | Stop all patterns and turn off all devices (or just `blink1_id`) |
 | `~blink:<color>-<count>` | `~blink:#ff0000-5` | Blink color N times |
 | `~blink:<color>-<count>-<secs>` | `~blink:#ff0000-5-0.3` | Blink with custom timing |
 | `~pattern:<name>:<patternstr>` | `~pattern:mypatt:3,#ff0000,0.3,0` | Play an inline pattern |

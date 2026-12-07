@@ -83,6 +83,13 @@ var _systemFixup = function(pattern) {
     return pattern;
 };
 
+var _removeTempPattern = function(id) {
+    var isIt = function(p) { return p.temp && p.id === id; };
+    patternsTemp.filter(isIt).forEach(function(p) { clearTimeout(p.timer); });
+    patternsTemp = patternsTemp.filter(function(p) { return !isIt(p); });
+    playingQueue = playingQueue.filter(function(q) { return !isIt(q.pattern); });
+};
+
 var PatternsService = {
     config: { playingSerialize: false },
     inEditing: false,
@@ -270,14 +277,6 @@ var PatternsService = {
         if (this.inEditing && source !== 'patternView') { return; }
         blink1Id = (blink1Id === undefined) ? '' : blink1Id;
 
-        if (this.config.playingSerialize) {
-            if (playingPattern.id) {
-                _log.msg("PatternsService.playPattern: interrupting", playingPattern.id, "playingQueue:", playingQueue);
-                playingQueue.push({ source: playingPatternSource, pattern: playingPattern, blink1Id: playingBlink1Id });
-                if (playingPattern.timer) { clearTimeout(playingPattern.timer); }
-            }
-        }
-
         var patternstr, patt;
         var blinkre = /~blink:(#*\w+)-(\d+)(-(.+))?/;
 
@@ -290,7 +289,8 @@ var PatternsService = {
             _log.msg('PatternsService.playPatternFrom: meta pattern string: ' + pattid);
             if (pattid === '~off') {
                 PatternsService.stopAllPatterns();
-                Blink1Service.fadeToColor(300, '#000000', 0, blink1Id);
+                // '' and '0' mean no particular device, so all of them
+                Blink1Service.off((blink1Id && blink1Id !== '0') ? blink1Id : undefined);
                 return pattid;
             } else if (blinkre.test(pattid)) {
                 var match    = blinkre.exec(pattid);
@@ -314,9 +314,11 @@ var PatternsService = {
                 var pattname = pattparts[1];
                 patternstr = pattparts[2];
                 patt = _parsePatternStr(patternstr);
+                if (patt.colors.length === 0) { return false; }
                 patt.name = pattname;
                 patt.id   = patt.name;
                 patt.temp = true;
+                _removeTempPattern(patt.id); // in case one with same name is still playing
                 patternsTemp.push(patt);
                 pattid = patt.id;
             } else {
@@ -332,6 +334,15 @@ var PatternsService = {
             if (!pattern) { _log.msg("PatternsService: no pattern with id:", pattid); return false; }
         }
         _log.msg("PatternsService.playPatternFrom: okay, got pattern", pattern);
+
+        if (this.config.playingSerialize) {
+            // a pattern can only play once at a time, so can't be queued behind itself
+            if (playingPattern.id && playingPattern.id !== pattern.id) {
+                _log.msg("PatternsService.playPattern: interrupting", playingPattern.id, "playingQueue:", playingQueue);
+                playingQueue.push({ source: playingPatternSource, pattern: playingPattern, blink1Id: playingBlink1Id });
+                if (playingPattern.timer) { clearTimeout(playingPattern.timer); }
+            }
+        }
 
         if (pattern.playing && pattern.timer) { clearTimeout(pattern.timer); }
         pattern.playpos   = 0;

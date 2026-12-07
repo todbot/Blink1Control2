@@ -6,7 +6,19 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- `~off` turns off all devices, not just the default one, unless a device is
+  specified.
+
 ### Fixed
+- `~pattern:<name>:...` was ignored if one with the same name was still playing;
+  now it replaces it.
+- `~pattern:<name>:...` with no colors crashed.
+- With `playingSerialize` on:
+  - Bad input, like an unknown pattern name, froze the pattern being played.
+  - `~pattern-stop:<name>` didn't stop a pattern started by a different source.
+  - A pattern played again by a different source, while still playing, would
+    loop forever.
 - New patterns could get the same id as an existing one, if their names were
   similar enough.
 - `~pattern-stop:<name>` only worked if the pattern's id matched its name.

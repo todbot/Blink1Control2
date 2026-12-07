@@ -219,6 +219,10 @@ describe('playPatternFrom()', function() {
         assert.ok(result);
     });
 
+    it('~pattern: with no colors returns false', function() {
+        assert.equal(PatternsService.playPatternFrom('test', '~pattern:nocolors:3'), false);
+    });
+
     it('unknown pattern name returns false', function() {
         assert.equal(PatternsService.playPatternFrom('test', 'doesnotexist'), false);
     });

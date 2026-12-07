@@ -170,7 +170,7 @@ Allowed meta-patterns:
   - e.g. `~pattern-play:policecar`
 - `~pattern-stop:{patternname}` — stop a currently playing pattern
   - e.g. `~pattern-stop:policecar`
-- `~off` — stop all patterns and make all blink(1)s go dark
+- `~off` — stop all patterns and make all blink(1)s go dark, or just the rule's blink(1) if it's set to use a particular one
 
 ## 7. Event Sources
 
