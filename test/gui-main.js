@@ -39,5 +39,8 @@ if (process.platform === 'win32') {
     });
 }
 
+// Linux gets stuck clicking on hidden windows without this
+if (process.platform === 'linux') { app.commandLine.appendSwitch('disable-frame-rate-limit'); }
+
 // no Dock icon or stealing focus
 if (process.platform === 'darwin') { app.setActivationPolicy('accessory'); }
