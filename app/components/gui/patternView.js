@@ -110,9 +110,19 @@ var PatternView = createReactClass({
             window.electronAPI.blink1.fadeToColor(acolor.time*1000, acolor.rgb, acolor.ledn);
         }
     },
+    onSwatchKeyDown: function(coloridx, event) {
+        if( event.key !== 'Delete' && event.key !== 'Backspace' ) { return; } // Mac "delete" is Backspace
+        event.preventDefault();
+        var pattern = this.state.pattern;
+        if( !this.state.editing || this.state.activeSwatch !== coloridx ) { return; }
+        if( pattern.colors.length < 2 ) { return; } // playing a pattern w/ no colors crashes
+        pattern.colors.splice(coloridx, 1);
+        this.setState({pattern: pattern, activeSwatch: -1});
+        this.props.onPatternUpdated(pattern);
+    },
     // callback for Blink1Service
     onColorChanged: function() {
-        if( this.state.editing ) {
+        if( this.state.editing && this.state.activeSwatch >= 0 ) {
             var b1state = window.electronAPI.blink1.getState();
             var newcolor = {
                 rgb: b1state.currentColor,
@@ -213,7 +223,7 @@ var PatternView = createReactClass({
                              overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', fontSize:'90%' };
         var style_colorlist = { width:170, display:'flex', flexWrap:'wrap', alignItems:'center'};
         var style_colorswatch = { flex:'0 0 auto', width:17, height:17, margin:1, padding:1,
-                                    borderWidth:1, borderStyle:'solid', borderRadius:3, borderColor:'#bbb' };
+                                    borderWidth:1, borderStyle:'solid', borderRadius:3, borderColor:'#bbb', outline:'none' };
         var style_addswatch = Object.assign({}, style_colorswatch); style_addswatch.display = 'flex'; style_addswatch.justifyContent='center';
         var style_lockbutton={ width:20 };
         var style_editoptions= { width:20 };
@@ -238,6 +248,9 @@ var PatternView = createReactClass({
             }
             return (
                 <div style={mystyle} key={i}
+                    title={isEditing ? "click to change, then press delete to remove" : "click to try color"}
+                    tabIndex={isEditing ? 0 : undefined}  // so it can get key presses
+                    onKeyDown={this.onSwatchKeyDown.bind(this, i)}
                     onClick={this.onSwatchClick.bind(this, i)}
                     onDoubleClick={this.onSwatchDoubleClick.bind(this,i)}></div>
              );

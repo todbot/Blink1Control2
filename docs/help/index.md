@@ -144,7 +144,11 @@ To edit a pattern, choose "Edit pattern" from the drop-down menu. Now the patter
 
 ![Pattern editing](images/000011.png)
 
-To delete or change an existing color, click on its color spot. The Color Picker will change to reflect that color and any changes made in the Color Picker will be reflected in the color spot. When done, click the right-hand checkmark to finish editing.
+To change an existing color, click on its color spot. The Color Picker will change to reflect that color and any changes made in the Color Picker will be reflected in the color spot.
+
+To delete a color, click on its color spot and press the Delete key. A pattern must have at least one color.
+
+When done, click the right-hand checkmark to finish editing.
 
 ### 6.3 Meta-patterns
 
