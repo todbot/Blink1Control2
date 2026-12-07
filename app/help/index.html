@@ -281,6 +281,11 @@ allowing you to assign different events to different devices.</p>
 <li><a href="https://github.com/todbot/blink1/blob/master/docs/app-url-api.md">https://github.com/todbot/blink1/blob/master/docs/app-url-api.md</a></li>
 </ul>
 <p>Some aspects of the API are not implemented yet by Blink1Control2.</p>
+<h4 id="using-https">Using HTTPS</h4>
+<p>The API server only does HTTP, which is fine for most uses. Chrome and Firefox even let HTTPS web pages use <code>http://localhost</code> URLs. If you do need HTTPS, run <a href="https://caddyserver.com/docs/install">Caddy</a> in front of the API server:</p>
+<pre><code>caddy reverse-proxy --from localhost:8935 --to localhost:8934 --disable-redirects
+</code></pre>
+<p>Then use <code>https://localhost:8935</code> instead of <code>http://localhost:8934</code>, e.g. <code>https://localhost:8935/blink1/red</code>. The first time it runs, Caddy makes a local certificate and may ask for your password so your computer will trust it.</p>
 <h3 id="105-use-multi-blink1-devices-in-rules">10.5 Use multi blink(1) devices in rules</h3>
 <p>If multiple blink(1) devices are present and this option is checked, a new option will appear when configuring Event Sources to allow specifying a blink(1) device to be used.</p>
 <h2 id="11-configuration-file">11. Configuration file</h2>

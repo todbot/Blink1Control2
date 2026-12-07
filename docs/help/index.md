@@ -338,6 +338,16 @@ Blink1Control2 has a full HTTP REST API. This option enables it. For details on 
 
 Some aspects of the API are not implemented yet by Blink1Control2.
 
+#### Using HTTPS
+
+The API server only does HTTP, which is fine for most uses. Chrome and Firefox even let HTTPS web pages use `http://localhost` URLs. If you do need HTTPS, run [Caddy](https://caddyserver.com/docs/install) in front of the API server:
+
+```
+caddy reverse-proxy --from localhost:8935 --to localhost:8934 --disable-redirects
+```
+
+Then use `https://localhost:8935` instead of `http://localhost:8934`, e.g. `https://localhost:8935/blink1/red`. The first time it runs, Caddy makes a local certificate and may ask for your password so your computer will trust it.
+
 ### 10.5 Use multi blink(1) devices in rules
 
 If multiple blink(1) devices are present and this option is checked, a new option will appear when configuring Event Sources to allow specifying a blink(1) device to be used.
