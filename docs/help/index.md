@@ -269,6 +269,8 @@ For examples to try, see:
 
 The MQTT event source subscribes to a topic on an MQTT broker and plays a color or pattern whenever a message arrives on that topic. This is a good fit for home-automation systems like Home Assistant or Node-RED, cloud brokers like Adafruit IO, or your own Mosquitto server.
 
+![MQTT event source dialog](images/000022.png)
+
 The MQTT dialog has these fields:
 
 - **Rule Name** — a name for this rule. Each MQTT rule must have a unique name.
@@ -297,6 +299,8 @@ mosquitto_pub -h 192.168.1.10 -t home/office/blink1 -m '#00ff00'
 ### 7.5 Network Health
 
 The Network Health event source checks a host or website on a regular interval and plays a pattern when it goes down. It can also play a pattern when it comes back up. Use it to watch your website, home server, router, or anything else on the network.
+
+![Network Health event source dialog](images/000023.png)
 
 The Network Health dialog has these fields:
 
