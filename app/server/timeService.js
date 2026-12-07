@@ -85,12 +85,13 @@ var TimeService = {
         var now = new Date();
         var lastCheck = this.lastCheck;
         this.lastCheck = now.getTime();
+        // not seconds, as a check can be late if app is busy
+        var isNewMinute = lastCheck && Math.floor(lastCheck / 60000) !== Math.floor(now.getTime() / 60000);
         this.rules.map( function(rule) {
             if( !rule.enabled ) { return; }
             // log.msg("TimeService.checkTime: rule=",rule);
             var rHour = parseInt(rule.alarmHours);
             var rMin = parseInt( rule.alarmMinutes ) || 0;
-            var rSec = parseInt( rule.alarmSeconds ) || 0;
             var rMode = rule.alarmTimeMode || '24';
 
             // convert am/pm to 0-24, am: 1-11,12 -> 1-11,0, pm: 1-11,12 -> 13-23,12
@@ -101,18 +102,13 @@ var TimeService = {
             } // else 24 hour mode
 
             if( rule.alarmType === 'hourly' ) {
-                log.msg("TimeService.checkTime: hourly:", rHour,rMin,rSec, " - ", now.getHours(),now.getMinutes(),now.getSeconds());
-                if( now.getMinutes() === rMin &&
-                    now.getSeconds() === rSec ) {
+                if( isNewMinute && now.getMinutes() === rMin ) {
                     Eventer.addStatus( {type:'trigger', source:'time', id:rule.name, text:'hourly alarm' });
                     PatternsService.playPatternFrom( rule.name, rule.patternId, rule.blink1Id );
                 }
             }
             else if( rule.alarmType === 'daily' ) {
-                // log.msg("TimeService.checkTime: daily:", rHour,rMin,rSec, " - ", now.getHours(),now.getMinutes(),now.getSeconds());
-                if( now.getHours() === rHour &&
-                    now.getMinutes() === rMin &&
-                    now.getSeconds() === rSec ) {
+                if( isNewMinute && now.getHours() === rHour && now.getMinutes() === rMin ) {
                     Eventer.addStatus( {type:'trigger', source:'time', id:rule.name, text:'daily alarm' });
                     PatternsService.playPatternFrom( rule.name, rule.patternId, rule.blink1Id );
                 }

@@ -20,11 +20,13 @@ const time = (str) => new Date(str).getTime();
 function runApp(rule, start, end) {
     TimeService.rules = [{ type: 'time', name: 'test', enabled: true, patternId: 'policecar', ...rule }];
     TimeService.lastCheck = undefined;
-    for (let t = time(start); t <= time(end); t += 1000) {
-        mock.timers.setTime(t);
-        TimeService.checkTime();
-    }
+    for (let t = time(start); t <= time(end); t += 1000) { checkAt(t); }
     return played;
+}
+
+function checkAt(t) {
+    mock.timers.setTime(t);
+    TimeService.checkTime();
 }
 
 mock.timers.enable({ apis: ['Date'], now: time('2026-12-07T00:00:00') });
@@ -45,9 +47,25 @@ describe('hourly and daily alarms', function() {
     [['am', 5, '05'], ['pm', 5, '17'], ['am', 12, '00'], ['pm', 12, '12']].forEach(function([mode, hours, expected]) {
         it('daily at ' + hours + ':00 ' + mode, function() {
             assert.deepEqual(runApp({ alarmType: 'daily', alarmHours: hours, alarmMinutes: 0, alarmTimeMode: mode },
-                '2026-12-07T00:00:00', '2026-12-08T23:59:59'),
+                '2026-12-06T23:50:00', '2026-12-08T23:50:00'),
                 ['Mon Dec 07 2026 ' + expected + ':00:00', 'Tue Dec 08 2026 ' + expected + ':00:00']);
         });
+    });
+
+    it('goes off a little late if app was busy', function() {
+        runApp({ alarmType: 'hourly', alarmMinutes: 30 }, '2026-12-07T01:00:00', '2026-12-07T01:29:59');
+        for (const t of ['01:30:07', '01:30:08', '01:30:59', '01:31:00']) { checkAt(time('2026-12-07T' + t)); }
+        assert.deepEqual(played, ['Mon Dec 07 2026 01:30:07']);
+    });
+
+    it('not if computer was asleep', function() {
+        runApp({ alarmType: 'hourly', alarmMinutes: 30 }, '2026-12-07T01:00:00', '2026-12-07T01:10:00');
+        for (const t of ['01:31:00', '01:31:01', '02:00:00']) { checkAt(time('2026-12-07T' + t)); }
+        assert.deepEqual(played, []);
+    });
+
+    it('not if app started after it', function() {
+        assert.deepEqual(runApp({ alarmType: 'hourly', alarmMinutes: 30 }, '2026-12-07T01:30:07', '2026-12-07T02:00:00'), []);
     });
 
     it('not if disabled', function() {
@@ -79,10 +97,7 @@ describe('elapsed time alarms', function() {
 
     it('goes off when computer wakes up, if it was asleep', function() {
         runApp({ alarmType: 'countdown', alarmAt: time('2026-12-07T01:30:00') }, '2026-12-07T01:00:00', '2026-12-07T01:10:00');
-        for (const t of ['2026-12-07T02:00:00', '2026-12-07T02:00:01']) {
-            mock.timers.setTime(time(t));
-            TimeService.checkTime();
-        }
+        for (const t of ['02:00:00', '02:00:01']) { checkAt(time('2026-12-07T' + t)); }
         assert.deepEqual(played, ['Mon Dec 07 2026 02:00:00']);
     });
 
