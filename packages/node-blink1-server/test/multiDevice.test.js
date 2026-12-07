@@ -30,6 +30,14 @@ before(async function() {
 const color = function(id) { return Blink1Service.getCurrentColor(id).toHexString(); };
 const colors = function() { return { A: color('AAAA1111'), B: color('BBBB2222') }; };
 
+describe('reloadConfig()', function() {
+    it('reconnects right away', function() {
+        Blink1Service.reloadConfig();
+        assert.equal(Blink1Service.isConnected(), 2);
+        assert.match(Blink1Service.getIftttKey(), /BBBB2222$/);
+    });
+});
+
 describe('~off', function() {
     beforeEach(function() {
         Blink1Service.conf.blink1ToUse = undefined;

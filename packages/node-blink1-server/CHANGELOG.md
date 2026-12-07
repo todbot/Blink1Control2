@@ -25,6 +25,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - New patterns could get the same id as an existing one, if their names were
   similar enough.
 - `~pattern-stop:<name>` only worked if the pattern's id matched its name.
+- Deleting or replacing a pattern while it's playing made it impossible to stop.
+- `/blink1/enumerate` disconnected all devices for half a second, so commands
+  sent right after it were lost. It also returned the wrong `blink1_id`.
 - Patterns with more than 9 repeats weren't saved correctly.
 - Patterns with no letters or numbers (a-z, 0-9) in their name got a blank id.
 

@@ -98,6 +98,14 @@ var _removeTempPattern = function(id) {
     playingQueue = playingQueue.filter(function(q) { return !isIt(q.pattern); });
 };
 
+// call before deleting or replacing a user's pattern, since it can't be stopped after
+var _stopForGood = function(pattern) {
+    playingQueue = playingQueue.filter(function(q) { return q.pattern !== pattern; });
+    if (pattern === playingPattern) { PatternsService.stopPattern(pattern.id); }
+    clearTimeout(pattern.timer);
+    pattern.playing = false;
+};
+
 var PatternsService = {
     config: { playingSerialize: false },
     inEditing: false,
@@ -192,7 +200,11 @@ var PatternsService = {
         if (pattern.id) {
             var idx = patternsUser.findIndex(function(p) { return p.id === pattern.id; });
             if (idx === -1) { patternsUser.unshift(pattern); }
-            else            { patternsUser.splice(idx, 1, pattern); }
+            else if (patternsUser[idx] !== pattern) {
+                _stopForGood(patternsUser[idx]);
+                pattern.playing = false;
+                patternsUser.splice(idx, 1, pattern);
+            }
         } else {
             var baseId = _generateId(pattern), n = 1;
             var hasSameId = function(p) { return p.id === pattern.id; };
@@ -255,6 +267,7 @@ var PatternsService = {
     },
 
     deletePattern: function(id) {
+        patternsUser.filter(function(p) { return p.id === id; }).forEach(_stopForGood);
         patternsUser = patternsUser.filter(function(p) { return p.id !== id; });
         this.savePatterns();
     },

@@ -66,6 +66,7 @@ var Blink1Service = {
         if (conf !== undefined) { this.conf = conf; }
         Blink1Service._removeAllDevices();
         Blink1Service.scanForDevices();
+        Blink1Service._setupFoundDevices(); // now, so commands sent right after this work
     },
 
     scanForDevices: function() {

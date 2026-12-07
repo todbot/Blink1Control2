@@ -289,6 +289,54 @@ describe('initialize() does not mutate the caller\'s input objects', function() 
             });
         });
 
+        // ways a playing pattern could be lost track of, then never stop
+        const changes = {
+            'deleting': () => PatternsService.deletePattern('loop'),
+            'replacing': () => PatternsService.savePattern(PatternsService.newPatternFromString('loop', GREEN)),
+            'locking': () => {  // like the GUI does
+                const copy = PatternsService._getState().allPatterns.find(p => p.id === 'loop');
+                PatternsService.savePattern(Object.assign(copy, { locked: true }));
+            },
+        };
+        Object.keys(changes).forEach(function(what) {
+            it(what + ' a pattern stops it', async function() {
+                PatternsService.playPatternFrom('rule1', 'loop');
+                const old = find('loop');
+                assert.ok(await isMoving(old));
+                changes[what]();
+                assert.ok(!await isMoving(old));
+                assert.equal(PatternsService.getPlayingPatternId(), undefined);
+                assert.ok(!find('loop') || !find('loop').playing);
+            });
+
+            it(what + ' a pattern that is not playing leaves others alone', async function() {
+                PatternsService.playPatternFrom('rule1', 'short');
+                const color = rgb();
+                changes[what]();
+                assert.equal(rgb(), color);
+                assert.equal(PatternsService.getPlayingPatternId(), 'short');
+            });
+
+            it(what + ' a pattern that was interrupted keeps it from resuming', { skip: !serialize && 'only if serialize on' }, async function() {
+                PatternsService.playPatternFrom('rule1', 'loop');
+                const old = find('loop');
+                PatternsService.playPatternFrom('rule2', 'short');
+                changes[what]();
+                assert.equal(PatternsService.getPlayingPatternId(), 'short');
+                await wait(300);
+                assert.ok(!await isMoving(old));
+                assert.equal(PatternsService.getPlayingPatternId(), undefined);
+            });
+
+            it(what + ' a pattern resumes the one it interrupted', { skip: !serialize && 'only if serialize on' }, async function() {
+                PatternsService.playPatternFrom('rule1', '~pattern:x:' + RED);
+                PatternsService.playPatternFrom('rule2', 'loop');
+                changes[what]();
+                assert.equal(PatternsService.getPlayingPatternId(), 'x');
+                assert.ok(await isMoving(find('x')));
+            });
+        });
+
         it('bad ~pattern does not stop a good one with same name', async function() {
             PatternsService.playPatternFrom('rule1', '~pattern:x:' + RED);
             assert.equal(PatternsService.playPatternFrom('rule1', '~pattern:x:3'), false);
