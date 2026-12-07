@@ -314,10 +314,9 @@ allowing you to assign different events to different devices.</p>
 <h3 id="104-start-api-server">10.4 Start API server</h3>
 <p>Blink1Control2 has a full HTTP REST API. This option enables it. For details on the REST API see:</p>
 <ul>
-<li><a href="https://github.com/todbot/blink1/blob/master/docs/app-url-api-examples.md">https://github.com/todbot/blink1/blob/master/docs/app-url-api-examples.md</a></li>
-<li><a href="https://github.com/todbot/blink1/blob/master/docs/app-url-api.md">https://github.com/todbot/blink1/blob/master/docs/app-url-api.md</a></li>
+<li><a href="https://github.com/todbot/blink1/blob/main/docs/app-url-api.md">API reference</a></li>
+<li><a href="https://github.com/todbot/blink1/blob/main/docs/app-url-api-examples.md">API examples</a></li>
 </ul>
-<p>Some aspects of the API are not implemented yet by Blink1Control2.</p>
 <h4 id="using-https">Using HTTPS</h4>
 <p>The API server only does HTTP, which is fine for most uses. Chrome and Firefox even let HTTPS web pages use <code>http://localhost</code> URLs. If you do need HTTPS, run <a href="https://caddyserver.com/docs/install">Caddy</a> in front of the API server:</p>
 <pre><code>caddy reverse-proxy --from localhost:8935 --to localhost:8934 --disable-redirects

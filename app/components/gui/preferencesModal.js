@@ -312,6 +312,8 @@ render: function() {
                         <Checkbox title="Run a local REST API so other programs can control blink(1)"
                           name="apiServerEnable" checked={this.state.apiServerEnable} onChange={this.handleInputChange} >
                           Start API server
+                          <a href="https://github.com/todbot/blink1/blob/main/docs/app-url-api.md" target="_blank"
+                            style={{marginLeft:15}} title="How to use the API">API help</a>
                         </Checkbox>
                       </Col>
                     </FormGroup>

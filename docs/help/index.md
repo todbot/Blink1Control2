@@ -376,10 +376,8 @@ In previous versions of Blink1Control, multiple patterns could play simultaneous
 
 Blink1Control2 has a full HTTP REST API. This option enables it. For details on the REST API see:
 
-- [https://github.com/todbot/blink1/blob/master/docs/app-url-api-examples.md](https://github.com/todbot/blink1/blob/master/docs/app-url-api-examples.md)
-- [https://github.com/todbot/blink1/blob/master/docs/app-url-api.md](https://github.com/todbot/blink1/blob/master/docs/app-url-api.md)
-
-Some aspects of the API are not implemented yet by Blink1Control2.
+- [API reference](https://github.com/todbot/blink1/blob/main/docs/app-url-api.md)
+- [API examples](https://github.com/todbot/blink1/blob/main/docs/app-url-api-examples.md)
 
 #### Using HTTPS
 

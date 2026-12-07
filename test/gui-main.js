@@ -29,7 +29,7 @@ Module._load = function(request) {
 // don't change the computer's settings, take over its shortcut keys, or open its browser
 app.setLoginItemSettings = () => {};
 globalShortcut.register = () => true;
-shell.openExternal = async () => {};
+shell.openExternal = async (url) => console.log('OPENED', url);
 
 // Windows is very slow at clicking on hidden windows, so show it but make it invisible
 if (process.platform === 'win32') {

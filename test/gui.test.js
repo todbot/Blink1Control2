@@ -427,6 +427,16 @@ describe('preferences', function() {
         await modalClosed();
     });
 
+    guiTest('API help link', async function() {
+        await open();
+        const checked = await getField('apiServerEnable');
+        await app.click(withText('.modal-dialog a', 'API help'));
+        await waitFor('web page to open', () => /OPENED .*app-url-api\.md/.test(app.output()));
+        await fieldIs('apiServerEnable', checked); // link is next to it
+        await app.click(button('Cancel'));
+        await modalClosed();
+    });
+
     // file dialogs always pick scriptFile, so this replaces it
     guiTest('export and import patterns', async function() {
         const importFile = async (contents, msg) => {
