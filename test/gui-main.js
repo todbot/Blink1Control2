@@ -30,5 +30,14 @@ app.setLoginItemSettings = () => {};
 globalShortcut.register = () => true;
 shell.openExternal = async () => {};
 
+// Windows is very slow at clicking on hidden windows, so show it but make it invisible
+if (process.platform === 'win32') {
+    app.on('browser-window-created', (event, win) => {
+        win.setOpacity(0);
+        win.setSkipTaskbar(true);
+        win.showInactive();
+    });
+}
+
 // no Dock icon or stealing focus
 if (process.platform === 'darwin') { app.setActivationPolicy('accessory'); }

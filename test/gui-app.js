@@ -93,7 +93,11 @@ async function startApp(testFile) {
         }
     };
     const send = (method, params) => new Promise((resolve, reject) => {
-        pending[++lastId] = (d) => { d.error ? reject(new Error(method + ': ' + d.error.message)) : resolve(d.result); };
+        const timer = setTimeout(() => reject(new Error('timed out: ' + method)), TIMEOUT_MILLIS);
+        pending[++lastId] = (d) => {
+            clearTimeout(timer);
+            d.error ? reject(new Error(method + ': ' + d.error.message)) : resolve(d.result);
+        };
         ws.send(JSON.stringify({ id: lastId, method, params }));
     });
 
