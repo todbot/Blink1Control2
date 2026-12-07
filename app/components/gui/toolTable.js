@@ -206,8 +206,8 @@ var ToolTable = createReactClass({
                             <i className="fa fa-plus"></i> add event source <span className="caret"></span>
                         </button>
                         {this.state.showAddMenu &&
-                            <ul style={{position:'absolute', bottom:'100%', left:0, zIndex:1000, backgroundColor:'#fff',
-                                         border:'1px solid #ccc', borderRadius:3, padding:'4px 0', margin:'0 0 2px',
+                            <ul style={{position:'absolute', top:'100%', left:0, zIndex:1000, backgroundColor:'#fff',
+                                         border:'1px solid #ccc', borderRadius:3, padding:'4px 0', margin:'2px 0 0', whiteSpace:'nowrap',
                                          listStyle:'none', boxShadow:'0 2px 6px rgba(0,0,0,0.2)', minWidth:160}}>
                                 <li className="dropdown-item" style={{padding:'4px 12px', cursor:'pointer'}}
                                     onClick={() => { this.setState({showAddMenu:false}); this.handleAddRule('ifttt'); }}>
