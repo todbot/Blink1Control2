@@ -71,6 +71,7 @@ loadSettings: function() {
     patterns: patterns,
     patternId: 'whiteflashes',
     nonComputerPattern: patterns.length ? patterns[0].id : '',
+    patternsMsg: '',
     errorMsg: ''
   };
   return settings;
@@ -168,6 +169,18 @@ handleBlink1NonComputerSet: function(event) {
       self.setState({errorMsg: err ? err : 'success'});
     });
   }
+},
+handleExportPatterns: function() {
+  var self = this;
+  window.electronAPI.patterns.exportPatterns().then(function(msg) {
+    self.setState({patternsMsg: msg});
+  });
+},
+handleImportPatterns: function() {
+  var self = this;
+  window.electronAPI.patterns.importPatterns().then(function(msg) {
+    self.setState({patternsMsg: msg, patterns: window.electronAPI.patterns.getAllPatterns()});
+  });
 },
 handleInputChange: function(event) {
   var target = event.target;
@@ -328,8 +341,8 @@ render: function() {
                 </div>
               </Col>
 
-              <Col md={4}  title="Set what the blink(1) does when powered but no computer">
-                <div style={sectStyle}>
+              <Col md={4}>
+                <div style={sectStyle} title="Set what the blink(1) does when powered but no computer">
                   <h5><u> blink(1) no-computer mode </u></h5>
                   <small>Set what blink(1) does when powered but no computer controlling it, aka "nightlight mode".
                   </small>
@@ -357,6 +370,24 @@ render: function() {
                           name="nonComputerPattern" value={this.state.nonComputerPattern} onChange={this.handleInputChange} >
                           {this.state.patterns.map( createPatternOption )}
                         </FormControl>
+                      </Col>
+                    </FormGroup>
+                  </Form>
+                </div>
+                <div style={sectStyle}>
+                  <h5><u> Color patterns </u></h5>
+                  <Form horizontal>
+                    <FormGroup bsSize="small">
+                      <Col sm={10}>
+                        <Button bsSize="xsmall" block title="Save your color patterns to a file"
+                          onClick={this.handleExportPatterns}>
+                          Export to file...
+                        </Button>
+                        <Button bsSize="xsmall" block title="Add color patterns from a file. Doesn't replace any you have"
+                          onClick={this.handleImportPatterns}>
+                          Import from file...
+                        </Button>
+                        <small>{this.state.patternsMsg}</small>
                       </Col>
                     </FormGroup>
                   </Form>

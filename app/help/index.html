@@ -67,6 +67,7 @@
 <li><a href="#103-pattern-play-serialize">10.3 Pattern play serialize</a></li>
 <li><a href="#104-start-api-server">10.4 Start API server</a></li>
 <li><a href="#105-use-multi-blink1-devices-in-rules">10.5 Use multi blink(1) devices in rules</a></li>
+<li><a href="#106-export-and-import-color-patterns">10.6 Export and import color patterns</a></li>
 </ul>
 </li>
 <li><a href="#11-configuration-file">11. Configuration file</a></li>
@@ -306,6 +307,13 @@ allowing you to assign different events to different devices.</p>
 <p>Then use <code>https://localhost:8935</code> instead of <code>http://localhost:8934</code>, e.g. <code>https://localhost:8935/blink1/red</code>. The first time it runs, Caddy makes a local certificate and may ask for your password so your computer will trust it.</p>
 <h3 id="105-use-multi-blink1-devices-in-rules">10.5 Use multi blink(1) devices in rules</h3>
 <p>If multiple blink(1) devices are present and this option is checked, a new option will appear when configuring Event Sources to allow specifying a blink(1) device to be used.</p>
+<h3 id="106-export-and-import-color-patterns">10.6 Export and import color patterns</h3>
+<p>Use these to move your color patterns to another computer, or to share them.</p>
+<ul>
+<li><strong>Export to file...</strong> saves all the patterns you&#39;ve made.</li>
+<li><strong>Import from file...</strong> adds the patterns from a file to yours. It never replaces any you have. If you have a different pattern with the same name, &quot;(imported)&quot; is added to the new one&#39;s name.</li>
+</ul>
+<p>You can also import the patterns from another computer&#39;s configuration file (see next section).</p>
 <h2 id="11-configuration-file">11. Configuration file</h2>
 <p>The configuration file for Blink1Control contains the settings for color patterns, event sources, and preferences. This file is a JSON text file, editable by any text editor. The &quot;About&quot; window will give the path to this file.</p>
 <p>Any login credentials are encrypted.</p>

@@ -610,6 +610,43 @@ app.on('ready', function () {
     return PatternsService.newPatternFromString(name, str);
   });
 
+  // Both return a message to show, or nothing if canceled
+  ipcMain.handle('patterns:export', async function(event) {
+    var win = BrowserWindow.fromWebContents(event.sender);
+    var result = await dialog.showSaveDialog(win, {
+      defaultPath: path.join(app.getPath('documents'), 'blink1-patterns.json'),
+      filters: [{ name: 'JSON', extensions: ['json'] }]
+    });
+    if( result.canceled || !result.filePath ) { return ''; }
+    var patterns = PatternsService.getAllPatterns()
+      .filter(function(p) { return !p.system && !p.temp; })
+      .map(function(p) {
+        var out = PatternsService.formatPatternForOutput(p);
+        return { name: out.name, id: out.id, pattern: out.pattern };
+      });
+    try { fs.writeFileSync(result.filePath, JSON.stringify(patterns, null, 2) + '\n'); }
+    catch(err) { return 'Could not export: ' + err.message; }
+    return 'Exported: ' + patterns.length;
+  });
+  ipcMain.handle('patterns:import', async function(event) {
+    var win = BrowserWindow.fromWebContents(event.sender);
+    var result = await dialog.showOpenDialog(win, {
+      properties: ['openFile'],
+      filters: [{ name: 'JSON', extensions: ['json'] }]
+    });
+    if( result.canceled || !result.filePaths[0] ) { return ''; }
+    var patterns;
+    try {
+      var data = JSON.parse(fs.readFileSync(result.filePaths[0], 'utf8').replace(/^\uFEFF/, '')); // Notepad can add BOM
+      patterns = (data && data.patterns) || data; // can be a config file too
+    } catch(err) { return 'Could not import: ' + err.message; }
+    if( !Array.isArray(patterns) ) { return 'Could not import: no patterns in that file'; }
+    var counts = PatternsService.importPatterns(patterns);
+    return 'Imported: ' + counts.added +
+      (counts.skipped ? ', already have: ' + counts.skipped : '') +
+      (counts.invalid ? ', not valid: ' + counts.invalid : '');
+  });
+
   // ── Event services IPC handler ───────────────────────────────────
   var eventServiceReload = {
     'ifttt':    function() { IftttService.reloadConfig(); },

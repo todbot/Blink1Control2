@@ -351,4 +351,37 @@ describe('preferences', function() {
         await app.click(button('Cancel'));
         await modalClosed();
     });
+
+    // file dialogs always pick scriptFile, so this replaces it
+    guiTest('export and import patterns', async function() {
+        const importFile = async (contents, msg) => {
+            fs.writeFileSync(scriptFile, contents);
+            await app.click(button('Import from file...'));
+            await app.waitFor(String(msg), (msg instanceof RegExp) ?
+                `[...document.querySelectorAll('.modal-dialog small')].some(e => ${msg}.test(e.innerText))` :
+                `!!${withText('.modal-dialog small', msg)}`);
+        };
+        const before = app.config().patterns.map(({ name, id, pattern }) => ({ name, id, pattern }));
+        assert.ok(before.length > 0);
+
+        await open();
+        await app.click(button('Export to file...'));
+        await app.waitFor('export', `!!${withText('.modal-dialog small', 'Exported: ' + before.length)}`);
+        const exported = fs.readFileSync(scriptFile, 'utf8');
+        assert.deepEqual(JSON.parse(exported), before);
+
+        await importFile(exported, 'Imported: 0, already have: ' + before.length);
+        await importFile('hello', /Could not import: .*JSON/);
+        await importFile('{}', 'Could not import: no patterns in that file');
+        const added = { name: 'from file', id: 'fromfile1', pattern: '20,#ff0000,0.3,0' };
+        await importFile('\uFEFF' + str([added]), 'Imported: 1');
+        await importFile(str({ patterns: [added, { name: 'bad' }] }), 'Imported: 0, already have: 1, not valid: 1');
+        assert.ok(await app.js(`!!${modal}.querySelector('[name=nonComputerPattern] option[value=fromfile1]')`));
+        await app.click(button('OK'));
+        await modalClosed();
+
+        await app.waitFor('imported pattern', `!!${patternRow('from file')}`);
+        const after = app.config().patterns.map(({ name, id, pattern }) => ({ name, id, pattern }));
+        assert.deepEqual(after, [added, ...before]);
+    });
 });

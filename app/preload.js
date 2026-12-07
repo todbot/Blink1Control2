@@ -163,6 +163,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
         newPatternFromString: function(name, str) {
             return ipcRenderer.invoke('patterns:newPatternFromString', name, str);
         },
+        exportPatterns:       function() { return ipcRenderer.invoke('patterns:export'); },
+        importPatterns:       function() { return ipcRenderer.invoke('patterns:import'); },
     },
 
     eventServices: {

@@ -13,6 +13,7 @@ dialog.showErrorBox = (title, text) => console.error('UNCAUGHT', title, text);
 
 // file dialogs pick this file right away
 dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [process.env.GUI_TEST_FILE] });
+dialog.showSaveDialog = async () => ({ canceled: false, filePath: process.env.GUI_TEST_FILE });
 
 // pretend blink(1)s, so real ones don't light up
 class FakeBlink1 {

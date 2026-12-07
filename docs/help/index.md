@@ -375,6 +375,15 @@ Then use `https://localhost:8935` instead of `http://localhost:8934`, e.g. `http
 
 If multiple blink(1) devices are present and this option is checked, a new option will appear when configuring Event Sources to allow specifying a blink(1) device to be used.
 
+### 10.6 Export and import color patterns
+
+Use these to move your color patterns to another computer, or to share them.
+
+- **Export to file...** saves all the patterns you've made.
+- **Import from file...** adds the patterns from a file to yours. It never replaces any you have. If you have a different pattern with the same name, "(imported)" is added to the new one's name.
+
+You can also import the patterns from another computer's configuration file (see next section).
+
 ## 11. Configuration file
 
 The configuration file for Blink1Control contains the settings for color patterns, event sources, and preferences. This file is a JSON text file, editable by any text editor. The "About" window will give the path to this file.
