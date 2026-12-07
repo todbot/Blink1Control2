@@ -32,6 +32,37 @@ and it leaves your keychain, login items, and shortcut keys alone. Errors that
 would normally pop up in a dialog make the test fail instead. You may see its
 tray icon.
 
+## Pretend blink(1)s
+
+The app talks to blink(1)s with the `node-blink1` library, so the tests swap
+that for a fake one, with just the functions the app uses:
+
+```js
+class FakeBlink1 {
+    static devices() { return ['aaaa1111', 'bbbb2222']; }   // serial numbers
+    fadeToRGB() {}
+    close() {}
+}
+```
+
+Change the list of serial numbers to have more or fewer of them.
+
+It must be swapped in before the app loads the real one. There are two ways:
+
+- **In Electron** — `gui-main.js` gets run before the app, with Electron's `-r`
+  option. It replaces `Module._load()`, which is what `require()` uses to load
+  things, so that `require('node-blink1')` gets the fake one.
+- **In Node** — `packages/node-blink1-server/test/multiDevice.test.js` puts the
+  fake one in `require.cache`, where Node keeps modules it's already loaded.
+
+This tests what the app tries to do, but not USB or the LEDs themselves. For
+that, plug in some blink(1)s and run the hardware tests:
+
+```
+cd packages/node-blink1-server
+node --test test/blink1Hardware.test.js
+```
+
 ## When a test fails
 
 Look at the screenshot: the error message says where it is. "timed out waiting
