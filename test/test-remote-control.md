@@ -11,6 +11,17 @@ packages, and after changing the GUI.
 It's separate from `npm test` because it's slower, and more likely to fail when
 nothing's wrong, like if a menu item is reworded.
 
+## On Linux, without a desktop
+
+Electron needs a display, even though the app's window is hidden. If you're
+logged in with ssh, the tests fail with `Missing X server or $DISPLAY`. Use
+Xvfb, which is a pretend display:
+
+```
+sudo apt install xvfb
+xvfb-run -a npm run test:gui
+```
+
 ## How it works
 
 Electron is really Chromium, so it can be controlled the same way the DevTools
