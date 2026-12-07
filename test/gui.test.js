@@ -116,6 +116,15 @@ describe('app', function() {
         await app.hover(`${patternRow('policecar')}.querySelector('.fa-play')`);
         await app.waitFor('tooltip', `[...document.body.children].some(e => e.style.display === 'block' && e.innerText === 'click to try pattern')`);
     });
+
+    guiTest('tooltips stay out of the way of pattern options', async function() {
+        await app.click(`${patternRow('policecar')}.querySelector('.caret')`);
+        await app.hover(withText('li', 'Copy pattern'));
+        await new Promise(r => setTimeout(r, 600)); // more than tooltip delay
+        const tips = await app.js(`[...document.body.children].filter(e => e.style.pointerEvents === 'none' && e.style.display === 'block').map(e => e.innerText)`);
+        await app.click(`[...document.querySelectorAll('div')].find(e => e.style.zIndex === '999')`); // close it
+        assert.deepEqual(tips, []);
+    });
 });
 
 describe('event sources', function() {

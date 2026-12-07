@@ -188,7 +188,7 @@ var PatternView = createReactClass({
         var menuItemDisabledStyle = Object.assign({}, menuItemStyle, { opacity: 0.4, cursor: 'default' });
         var editOptions =
             <div style={{position:'relative'}}>
-                <button style={editButtStyle} onClick={this.onToggleMenu}><span className="caret"></span></button>
+                <button style={editButtStyle} onClick={this.onToggleMenu} title="pattern edit options"><span className="caret"></span></button>
                 {this.state.showMenu && <div
                     style={{position:'fixed', top:0, left:0, right:0, bottom:0, zIndex:999}}
                     onClick={() => this.setState({showMenu: false})} />}
@@ -274,7 +274,7 @@ var PatternView = createReactClass({
                 </div>
 
                 <div style={style_lockbutton}><i style={{}} className={pattern.locked ? "fa fa-lock" : ""}></i></div>
-                <div style={style_editoptions} title="pattern edit options">{editOptions}</div>
+                <div style={style_editoptions}>{editOptions}</div>
             </div>
         );
     }
