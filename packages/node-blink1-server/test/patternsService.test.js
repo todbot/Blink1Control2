@@ -265,6 +265,11 @@ describe('formatPatternForOutput()', function() {
         assert.ok(out.pattern.includes('#000000'));
     });
 
+    it('handles more than 9 repeats', function() {
+        const patt = PatternsService.newPatternFromString('many', '20,#ff0000,0.3,0');
+        assert.equal(PatternsService.formatPatternForOutput(patt).pattern, '20,#ff0000,0.3,0');
+    });
+
     it('returns null for null input', function() {
         assert.equal(PatternsService.formatPatternForOutput(null), null);
     });
@@ -351,6 +356,94 @@ describe('newPatternFromString() parsing', function() {
 
     it('reads repeats', function() {
         assert.equal(PatternsService.newPatternFromString('t', '4,#00ff00,1.5').repeats, 4);
+    });
+});
+
+// ─── importPatterns() ────────────────────────────────────────────────────────
+
+describe('importPatterns()', function() {
+    const red  = '3,#ff0000,0.3,0';
+    const blue = '3,#0000ff,0.3,0';
+    const importPatts = function(have, patts) {
+        PatternsService.init({ emitter: noopEmitter });
+        PatternsService.initialize({}, have);
+        return PatternsService.importPatterns(patts);
+    };
+    // user's patterns, as they're saved
+    const userPatts = function() {
+        return PatternsService.getAllPatterns().filter(function(p) { return !p.system; }).map(function(p) {
+            const out = PatternsService.formatPatternForOutput(p);
+            return [out.name, out.id, out.pattern];
+        });
+    };
+
+    it('adds patterns, keeping ids and order', function() {
+        const counts = importPatts([], [
+            { name: 'one', id: 'id1', pattern: red },
+            { name: 'two', id: 'id2', pattern: '20,#00ff00,0.1,1,#000000,0.5,2' },
+        ]);
+        assert.deepEqual(counts, { added: 2, skipped: 0, invalid: 0 });
+        assert.deepEqual(userPatts(), [['one', 'id1', red], ['two', 'id2', '20,#00ff00,0.1,1,#000000,0.5,2']]);
+    });
+
+    it('makes an id if there is none', function() {
+        importPatts([], [{ name: 'My One', pattern: red }, { name: '日本', pattern: red }]);
+        assert.deepEqual(userPatts(), [['My One', 'myone', red], ['日本', 'pattern', red]]);
+    });
+
+    it('imported patterns can be played', function() {
+        importPatts([], [{ name: 'one', id: 'id1', pattern: red }]);
+        assert.equal(PatternsService.playPatternFrom('test', 'id1'), 'id1');
+        PatternsService.stopAllPatterns();
+    });
+
+    it('skips patterns already there', function() {
+        const have = [{ name: 'one', id: 'id1', pattern: red }];
+        assert.deepEqual(importPatts(have, [
+            { name: 'one', id: 'id1', pattern: '3, #ff0000, 0.3' }, // same thing, written differently
+        ]), { added: 0, skipped: 1, invalid: 0 });
+        assert.deepEqual(userPatts(), [['one', 'id1', red]]);
+    });
+
+    it('skips repeats in the same file', function() {
+        const one = { name: 'one', id: 'id1', pattern: red };
+        assert.deepEqual(importPatts([], [one, one]), { added: 1, skipped: 1, invalid: 0 });
+    });
+
+    it('never replaces a pattern with same id', function() {
+        importPatts([{ name: 'mine', id: 'pattern1', pattern: red }], [{ name: 'theirs', id: 'pattern1', pattern: blue }]);
+        assert.deepEqual(userPatts(), [['theirs', 'theirs', blue], ['mine', 'pattern1', red]]);
+    });
+
+    it('never replaces a pattern with same name', function() {
+        const patts = [{ name: 'one', id: 'one', pattern: blue }];
+        importPatts([{ name: 'one', id: 'one', pattern: red }], patts);
+        const expected = [['one (imported)', 'oneimported', blue], ['one', 'one', red]];
+        assert.deepEqual(userPatts(), expected);
+        // and doing it again doesn't add more
+        assert.deepEqual(PatternsService.importPatterns(patts), { added: 0, skipped: 1, invalid: 0 });
+        assert.deepEqual(userPatts(), expected);
+    });
+
+    it('never replaces a built-in pattern', function() {
+        importPatts([], [{ name: 'policecar', id: 'policecar', pattern: blue }]);
+        assert.deepEqual(userPatts(), [['policecar (imported)', 'policecarimported', blue]]);
+    });
+
+    it('does not take over playing by id', function() {
+        importPatts([{ name: 'mine', id: 'abc', pattern: red }], [{ name: 'abc', id: 'x', pattern: blue }]);
+        assert.equal(PatternsService.playPatternFrom('test', 'abc'), 'abc');
+        PatternsService.stopAllPatterns();
+    });
+
+    it('leaves out invalid patterns', function() {
+        const bad = [null, 'hi', 5, [], {}, { name: 'x' }, { pattern: red }, { name: '', pattern: red },
+            { name: 5, pattern: red }, { name: 'x', pattern: '' }, { name: 'x', pattern: 5 }, { name: 'x', pattern: '3' },
+            { name: 'x', pattern: 'hello' }, { name: 'x', pattern: '3,hello' }, { name: 'x', pattern: '-1,#ff0000,1,0' },
+            { name: 'x', pattern: 'x,#ff0000,1,0' }, { name: '~off', pattern: red }, { name: '#ff0000', pattern: red }];
+        assert.deepEqual(importPatts([], bad.concat({ name: 'good', id: {}, pattern: red })),
+            { added: 1, skipped: 0, invalid: bad.length });
+        assert.deepEqual(userPatts(), [['good', 'good', red]]);
     });
 });
 

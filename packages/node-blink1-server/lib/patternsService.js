@@ -30,7 +30,7 @@ var _log     = { msg: function() {}, warn: console.warn, error: console.error };
 var _emitter = null;
 
 var _generateId = function(pattern) {
-    return pattern.name.toLowerCase().replace(/\W+/g, '');
+    return pattern.name.toLowerCase().replace(/\W+/g, '') || 'pattern';
 };
 
 var _fixId = function(pattern) {
@@ -64,10 +64,18 @@ var _makePattern = function(template) {
 };
 
 var _generatePatternStr = function(pattern) {
-    if (!pattern || pattern.repeats < 0 || pattern.repeats > 9 || !pattern.colors) { return ''; }
+    if (!pattern || pattern.repeats < 0 || !pattern.colors) { return ''; }
     var pattstr = pattern.repeats;
     pattern.colors.map(function(c) { pattstr += ',' + c.rgb + ',' + c.time + ',' + c.ledn; });
     return pattstr;
+};
+
+var _isValidPattern = function(p) {
+    if (!p || !p.name || typeof p.name !== 'string' || typeof p.pattern !== 'string') { return false; }
+    if (/^[~#]/.test(p.name)) { return false; } // would be taken as a meta-pattern
+    var patt = _parsePatternStr(p.pattern);
+    return patt.repeats >= 0 && patt.colors.length > 0 &&
+        patt.colors.every(function(c) { return tinycolor(c.rgb).isValid(); });
 };
 
 var _systemFixup = function(pattern) {
@@ -193,6 +201,33 @@ var PatternsService = {
             patternsUser.unshift(pattern);
         }
         this.savePatterns();
+    },
+
+    // patterns: array of { name, pattern, [id] }, like what's saved in the config file.
+    // Never replaces existing patterns. Returns how many of each
+    importPatterns: function(patterns) {
+        var self   = this;
+        var counts = { added: 0, skipped: 0, invalid: 0 };
+        // savePattern() adds to the start of the list, so do last one first
+        patterns.slice().reverse().forEach(function(p) {
+            if (!_isValidPattern(p)) { counts.invalid++; return; }
+            var pattern  = self.newPatternFromString(p.name, p.pattern);
+            var pattstr  = _generatePatternStr(pattern);
+            var newName  = p.name + ' (imported)';
+            var existing = self.getAllPatterns();
+            if (existing.some(function(e) {
+                return (e.name === p.name || e.name === newName) && _generatePatternStr(e) === pattstr;
+            })) { counts.skipped++; return; }
+
+            // patterns can be played by name or id, so a name can't be either
+            if (existing.some(function(e) { return e.name === p.name || e.id === p.name; })) { pattern.name = newName; }
+            // keep id if possible, since rules & buttons use it
+            var idTaken = existing.some(function(e) { return e.id === p.id; });
+            pattern.id = (typeof p.id === 'string' && !idTaken) ? p.id : '';
+            self.savePattern(pattern);
+            counts.added++;
+        });
+        return counts;
     },
 
     generateId: function(pattern) {

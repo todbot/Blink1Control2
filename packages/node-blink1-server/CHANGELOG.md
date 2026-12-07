@@ -6,6 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `patternsService.importPatterns()`, to add patterns without replacing any.
+
 ### Changed
 - `~off` turns off all devices, not just the default one, unless a device is
   specified.
@@ -22,6 +25,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - New patterns could get the same id as an existing one, if their names were
   similar enough.
 - `~pattern-stop:<name>` only worked if the pattern's id matched its name.
+- Patterns with more than 9 repeats weren't saved correctly.
+- Patterns with no letters or numbers (a-z, 0-9) in their name got a blank id.
 
 ## [2.1.0] - 2026-12-06
 
