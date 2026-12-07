@@ -216,17 +216,36 @@ Email login credentials are stored encrypted on disk. Blink1Control2 only looks 
 
 **Note:** Currently only the INBOX is monitored.
 
-**Note:** For Gmail, you should configure two-factor authentication on your Google account and set up an "app password" just for Blink1Control2. This is good because then Blink1Control2 doesn't know your real password and you can revoke this app password whenever you want.
+#### Using Gmail
 
-To create an app password:
+Gmail won't accept your regular Google password, so you'll need to make an "app password" just for Blink1Control2. Blink1Control2 then never knows your real password, and you can revoke the app password whenever you want.
 
-1. Log into your Gmail account normally in your browser
-2. Visit https://myaccount.google.com/u/1/security
-3. Under "Signing into Google" click on "App Password" section
-4. Under "Apps with access to your account" click on "MANAGE APPS"
-5. Under "Select the app and device you want to generate the app password for", select app "MAIL" and device "Custom" and give it the name "Blink1Control2"
-6. Click "GENERATE"
-7. Use the resulting password as the IMAP/Gmail password in Blink1Control2, with your Gmail address as the username.
+1. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/twosv) for your Google account, if it isn't already
+2. Go to [https://myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
+3. Type in a name, like "Blink1Control2", and click "Create"
+4. Copy the 16-character password it shows you. You won't be able to see it again.
+5. In Blink1Control2, use that as the password and your full Gmail address as the username
+
+If you change your Google password, Google revokes your app passwords and you'll need to make a new one.
+
+If Google says app passwords aren't available, you may have a work or school account, Advanced Protection, or 2-Step Verification that only uses security keys.
+
+#### Using Outlook
+
+Blink1Control2 can't check Outlook.com, Hotmail, or Microsoft 365 email directly. Microsoft no longer lets apps check email with just a password, even an app password. Instead, you can have Outlook forward email to a Gmail account and have Blink1Control2 check that.
+
+1. Set up a Gmail account in Blink1Control2, as described above. A new Gmail account just for this works well.
+2. Go to [https://outlook.com](https://outlook.com) and click Settings (the gear icon), then "Mail", then "Rules"
+3. Click "Add new rule" and give it a name, like "Blink1Control2"
+4. Add a condition for which emails should trigger the blink(1), like who they're from, or pick "Apply to all messages"
+5. Add the action "Forward to", enter your Gmail address, and click "Save"
+6. Send yourself a test email that matches the rule and make sure it shows up in the Gmail inbox, not in spam
+
+Some things to know:
+
+- Forwarded emails come from your Outlook address, so choose senders in the Outlook rule instead of using "Sender contains" in Blink1Control2.
+- Reading an email in Outlook doesn't mark the Gmail copy as read. If you use "Unread email count", you'll need to read it in Gmail too.
+- For a work or school account, check that you're allowed to forward email. Many organizations block it.
 
 ### 7.3 URLs, Scripts and Files
 

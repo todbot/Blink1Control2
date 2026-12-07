@@ -197,17 +197,33 @@ allowing you to assign different events to different devices.</p>
 <p>Email login credentials are stored encrypted on disk. Blink1Control2 only looks at email headers and it never issues any email commands that could delete mail. But if this is a delicate email account, we recommend not using it with Blink1Control2.</p>
 <p><strong>Note:</strong> Currently only IMAP and Gmail via IMAP are supported.</p>
 <p><strong>Note:</strong> Currently only the INBOX is monitored.</p>
-<p><strong>Note:</strong> For Gmail, you should configure two-factor authentication on your Google account and set up an &quot;app password&quot; just for Blink1Control2. This is good because then Blink1Control2 doesn&#39;t know your real password and you can revoke this app password whenever you want.</p>
-<p>To create an app password:</p>
+<h4 id="using-gmail">Using Gmail</h4>
+<p>Gmail won&#39;t accept your regular Google password, so you&#39;ll need to make an &quot;app password&quot; just for Blink1Control2. Blink1Control2 then never knows your real password, and you can revoke the app password whenever you want.</p>
 <ol>
-<li>Log into your Gmail account normally in your browser</li>
-<li>Visit <a href="https://myaccount.google.com/u/1/security">https://myaccount.google.com/u/1/security</a></li>
-<li>Under &quot;Signing into Google&quot; click on &quot;App Password&quot; section</li>
-<li>Under &quot;Apps with access to your account&quot; click on &quot;MANAGE APPS&quot;</li>
-<li>Under &quot;Select the app and device you want to generate the app password for&quot;, select app &quot;MAIL&quot; and device &quot;Custom&quot; and give it the name &quot;Blink1Control2&quot;</li>
-<li>Click &quot;GENERATE&quot;</li>
-<li>Use the resulting password as the IMAP/Gmail password in Blink1Control2, with your Gmail address as the username.</li>
+<li>Turn on <a href="https://myaccount.google.com/signinoptions/twosv">2-Step Verification</a> for your Google account, if it isn&#39;t already</li>
+<li>Go to <a href="https://myaccount.google.com/apppasswords">https://myaccount.google.com/apppasswords</a></li>
+<li>Type in a name, like &quot;Blink1Control2&quot;, and click &quot;Create&quot;</li>
+<li>Copy the 16-character password it shows you. You won&#39;t be able to see it again.</li>
+<li>In Blink1Control2, use that as the password and your full Gmail address as the username</li>
 </ol>
+<p>If you change your Google password, Google revokes your app passwords and you&#39;ll need to make a new one.</p>
+<p>If Google says app passwords aren&#39;t available, you may have a work or school account, Advanced Protection, or 2-Step Verification that only uses security keys.</p>
+<h4 id="using-outlook">Using Outlook</h4>
+<p>Blink1Control2 can&#39;t check Outlook.com, Hotmail, or Microsoft 365 email directly. Microsoft no longer lets apps check email with just a password, even an app password. Instead, you can have Outlook forward email to a Gmail account and have Blink1Control2 check that.</p>
+<ol>
+<li>Set up a Gmail account in Blink1Control2, as described above. A new Gmail account just for this works well.</li>
+<li>Go to <a href="https://outlook.com">https://outlook.com</a> and click Settings (the gear icon), then &quot;Mail&quot;, then &quot;Rules&quot;</li>
+<li>Click &quot;Add new rule&quot; and give it a name, like &quot;Blink1Control2&quot;</li>
+<li>Add a condition for which emails should trigger the blink(1), like who they&#39;re from, or pick &quot;Apply to all messages&quot;</li>
+<li>Add the action &quot;Forward to&quot;, enter your Gmail address, and click &quot;Save&quot;</li>
+<li>Send yourself a test email that matches the rule and make sure it shows up in the Gmail inbox, not in spam</li>
+</ol>
+<p>Some things to know:</p>
+<ul>
+<li>Forwarded emails come from your Outlook address, so choose senders in the Outlook rule instead of using &quot;Sender contains&quot; in Blink1Control2.</li>
+<li>Reading an email in Outlook doesn&#39;t mark the Gmail copy as read. If you use &quot;Unread email count&quot;, you&#39;ll need to read it in Gmail too.</li>
+<li>For a work or school account, check that you&#39;re allowed to forward email. Many organizations block it.</li>
+</ul>
 <h3 id="73-urls-scripts-and-files">7.3 URLs, Scripts and Files</h3>
 <p>The dialog for URLs, Scripts and Files is almost identical, differing only in the source (Script path, File path, or URL) field.</p>
 <p>In every case, you can choose how you want the output to be parsed. The <strong>output as JSON</strong> option looks for a JSON object with either a &quot;pattern&quot; key or a &quot;color&quot; key.</p>
