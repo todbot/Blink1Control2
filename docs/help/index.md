@@ -346,7 +346,7 @@ The Recent Events panel shows a timestamped text view of events created by event
 
 ## 9. Tray Menu
 
-Blink1Control2 has a Menu Bar icon on Mac OS X and a System Tray icon on Windows. Click (Mac) or right-click (Windows) on this icon to bring up a menu to manage Blink1Control2 without opening up its main window.
+Blink1Control2 has a Menu Bar icon on Mac OS X and a System Tray icon on Windows and Linux. Click (Mac) or right-click (Windows, Linux) on this icon to bring up a menu to manage Blink1Control2 without opening up its main window. On Windows and some Linux desktops, clicking on the icon opens the main window.
 
 The tray menu is also primarily how you quit Blink1Control2, as closing the main window only hides it.
 

@@ -492,7 +492,7 @@ app.on('ready', function () {
     var Tray = electron.Tray;
     tray = new Tray(data.iconPath);
     tray.setToolTip(data.tooltip);
-    if (process.platform === 'win32') {
+    if (process.platform !== 'darwin') {
       tray.on('click', openMainWindow);
     }
   });
