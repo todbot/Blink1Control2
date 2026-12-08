@@ -204,10 +204,6 @@ var openAboutWindow = function () {
 };
 
 var openMainWindow = function() {
-  // Wayland won't bring a window to front, but a newly shown one is in front
-  if (process.platform === 'linux' && mainWindow.isVisible() && !mainWindow.isFocused()) {
-    mainWindow.hide();
-  }
   mainWindow.show();
 };
 var openDevTools = function() {
