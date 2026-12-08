@@ -214,6 +214,8 @@ The Email Event Source is one of the most complex because there are many differe
 
 The Email settings dialog is divided into two halves: on the left is typical email login credentials info needed for any system that checks mail, on the right are settings on how to trigger on changes to your mail's state.
 
+Only unread emails that arrive after Blink1Control2 starts are counted. The pattern plays each time a new one matches.
+
 Email login credentials are stored encrypted on disk. Blink1Control2 only looks at email headers and it never issues any email commands that could delete mail. But if this is a delicate email account, we recommend not using it with Blink1Control2.
 
 **Note:** Currently only IMAP and Gmail via IMAP are supported.

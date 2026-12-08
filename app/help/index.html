@@ -198,6 +198,7 @@ allowing you to assign different events to different devices.</p>
 <p>The Email Event Source is one of the most complex because there are many different settings for email and many different ways to trigger off email events. Some users find the way IFTTT works with email easier, so that is always an option instead of using Blink1Control&#39;s built-in email support.</p>
 <p><img src="images/000016.png" alt="Email event source dialog"></p>
 <p>The Email settings dialog is divided into two halves: on the left is typical email login credentials info needed for any system that checks mail, on the right are settings on how to trigger on changes to your mail&#39;s state.</p>
+<p>Only unread emails that arrive after Blink1Control2 starts are counted. The pattern plays each time a new one matches.</p>
 <p>Email login credentials are stored encrypted on disk. Blink1Control2 only looks at email headers and it never issues any email commands that could delete mail. But if this is a delicate email account, we recommend not using it with Blink1Control2.</p>
 <p><strong>Note:</strong> Currently only IMAP and Gmail via IMAP are supported.</p>
 <p><strong>Note:</strong> Currently only the INBOX is monitored.</p>

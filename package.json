@@ -42,7 +42,7 @@
     "build:help": "node scripts/build-help.js",
     "prewebpack": "npm run build:help",
     "postinstall": "electron-builder install-app-deps && npm install --prefix packages/node-blink1-server --no-audit && npm run build:help",
-    "test": "node --test test/scriptService.test.js test/timeService.test.js",
+    "test": "node --test test/imapSearcher.test.js test/scriptService.test.js test/timeService.test.js",
     "test:gui": "npm run webpack && node --test test/gui.test.js"
   },
   "build": {

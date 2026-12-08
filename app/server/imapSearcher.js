@@ -12,7 +12,6 @@ var Eventer = require('../eventer');
 
 var PatternsService = require('./patternsService');
 
-var retrySecs = 30;
 var searchDelaySecs = 2;
 
 
@@ -23,7 +22,13 @@ function ImapSearcher(config) {
     self.client = null;
     self.timer = null;
     self.searchtimer = null;
+    // not reset by start(), so they're kept when reconnecting
+    self.triggeredUids = [];    // unread messages we've played the pattern for
+    self.startUid = null;
+    self.uidValidity = null;
 }
+
+ImapSearcher.retrySecs = 30;
 
 // IMAP updates can come fast and furious when marking several msgs
 // So queue up a bit by setting a timer in the future on the first change
@@ -50,18 +55,14 @@ ImapSearcher.prototype.searchMailDo = async function() {
         log.msg("ImapSearcher.searchMailDo: no client"); return;
     }
 
-    // All criteria scoped to UIDs >= startUid — only messages that arrived
-    // after we connected. The server does the filtering, not JS.
-    var uidRange = self.startUid + ':*';
-    var searchCriteria;
+    // Only unread messages that arrived after we first connected.
+    // The server does the filtering, not JS.
+    var searchCriteria = { seen: false, uid: self.startUid + ':*' };
     if( self.triggerType === 'subject' ) {
-        searchCriteria = { subject: self.triggerVal, uid: uidRange };
+        searchCriteria.subject = self.triggerVal;
     }
     else if( self.triggerType === 'sender' ) {
-        searchCriteria = { from: self.triggerVal, uid: uidRange };
-    }
-    else { // 'unread': new unseen messages since connect
-        searchCriteria = { seen: false, uid: uidRange };
+        searchCriteria.from = self.triggerVal;
     }
 
     try {
@@ -78,19 +79,20 @@ ImapSearcher.prototype.searchMailDo = async function() {
         var matchstr = (results.length === 1) ? "msg matches" : "msgs match";
 
         if( results.length > 0 && results.length >= self.triggerCount ) {
-            if( !self.triggered ) {
-                self.triggered = true;
+            var hasNew = results.some( function(uid) { return !self.triggeredUids.includes(uid); } );
+            self.triggeredUids = results;
+            if( hasNew ) {
                 PatternsService.playPatternFrom( self.id, self.patternId, self.blink1Id );
             }
             Eventer.addStatus( {type:'trigger', source:'mail', id:self.id,
                                 text: ''+results.length+' '+matchstr} );
         }
         else {
-            if( self.triggerOff && self.triggered ) {
+            if( self.triggerOff && self.triggeredUids.length > 0 ) {
                 Eventer.addStatus( {type:'triggerOff', source:'mail', text:'off', id:self.id} );
                 PatternsService.stopPatternFrom( self.id, self.patternId, self.blink1Id, true );
             }
-            self.triggered = false;
+            self.triggeredUids = [];
             Eventer.addStatus( {type:'info', source:'mail', id:self.id,
                                 text: ''+results.length+' '+matchstr} );
         }
@@ -131,7 +133,6 @@ ImapSearcher.prototype.start = async function() {
     self.triggerOff   = self.config.triggerOff;
     self.patternId    = self.config.patternId;
     self.blink1Id     = self.config.blink1Id;
-    self.triggered    = false;
 
     self.client = new ImapFlow({
         host:          self.host,
@@ -176,7 +177,11 @@ ImapSearcher.prototype.start = async function() {
         // Initial search
         var lock = await self.client.getMailboxLock('INBOX');
         try {
-            self.startUid = self.client.mailbox.uidNext;
+            var mailbox = self.client.mailbox;
+            if( self.uidValidity !== mailbox.uidValidity ) { // UIDs are only good if this is the same
+                self.startUid = mailbox.uidNext;
+                self.uidValidity = mailbox.uidValidity;
+            }
             log.msg('ImapSearcher: startUid:', self.startUid);
             await self.searchMailDo();
         } finally {
@@ -202,11 +207,11 @@ ImapSearcher.prototype.start = async function() {
             if( msg.indexOf('ENOTFOUND') !== -1 ) { msg = 'server not found'; }
             else if( msg.indexOf('ETIMEDOUT') !== -1 ) { msg = 'server timeout'; }
             Eventer.addStatus( {type:'error', source:'mail', id:self.id, text:msg} );
-            log.msg("ImapSearcher: retrying in", retrySecs, "s");
+            log.msg("ImapSearcher: retrying in", ImapSearcher.retrySecs, "s");
             self.timer = setTimeout( function() {
                 log.msg("ImapSearcher: timer restart");
                 self.start();
-            }, retrySecs * 1000);
+            }, ImapSearcher.retrySecs * 1000);
         }
     }
 };
@@ -221,8 +226,9 @@ ImapSearcher.prototype.stop = function() {
         clearTimeout( self.searchtimer );
         self.searchtimer = null;
     }
-    if( self.client ) {
-        self.client.logout().catch(function() { self.client.close(); });
+    var client = self.client;
+    if( client ) {
+        client.logout().catch(function() { client.close(); });
         self.client = null;
     }
 };
