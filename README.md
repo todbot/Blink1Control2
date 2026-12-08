@@ -19,6 +19,20 @@ There are pre-built app downloads for Mac OS X, Windows, Linux, and Raspberry Pi
 
 * [Download for Mac, Windows, Linux x86, and RaspberryPi](https://github.com/todbot/Blink1Control2/releases)
 
+
+### node-blink1-server
+
+The blink(1) device control and REST API layer is factored out into a standalone package called **[node-blink1-server](https://www.npmjs.com/package/node-blink1-server)**, which lives in `packages/node-blink1-server/` in this repo.
+
+Blink1Control2 uses it internally, but it can also be run on its own — useful for NodeJs-based headless setups (Raspberry Pi, servers) where you want HTTP control of blink(1) without the full desktop app.
+(For another headless server, check out the C-based [`blink1-tiny-server`](https://github.com/todbot/blink1-tool/blob/main/server/README.md) that's part of [`blink1-tool` repo](https://github.com/todbot/blink1-tool/))
+
+```
+npx node-blink1-server           # no install required, starts on port 8934
+npx node-blink1-server 8080      # custom port
+```
+
+
 ### Setup steps (for development)
 
 You will need a working C compiler setup for Node projects.
@@ -42,25 +56,30 @@ npm run dist:draft # create relocatable app and installer(s), in "dist" dir
 
 #### Linux:
 
-Install udev rules file in `/etc/udev/rules.d/51-blink1.rules` with contents:
+You may need to install some  pre-requisites, depending on your distro. 
+For Debian-like distros like Ubuntu:
+
+```sh
+sudo apt install pkg-config libgnome-keyring-dev icnsutils xz-utils rpm bsdtar libusb-1.0-0-dev libudev-dev
+```
+
+To let non-root users see the blink(1):, create a udev rule file to
+`/etc/udev/rules.d/51-blink1.rules` with contents:
+
 ```
 SUBSYSTEM=="usb", ATTRS{idVendor}=="27b8", ATTRS{idProduct}=="01ed", MODE:="666", GROUP="plugdev"
 ```
+
 And install the rules with:
 ```
 sudo udevadm control --reload-rules
 ```
 Then unplug and replug the blink(1) device.
 
-You may need to install the following pre-requisites, depending on your distro:
-
-```sh
-sudo apt install pkg-config libgnome-keyring-dev icnsutils xz-utils rpm bsdtar libusb-1.0-0-dev libudev-dev
-```
 
 #### Raspberry Pi
 
-As above for Linux, with a bit extra:
+As above for Linux. You may need some extra prereqs:
 
 ```sh
 sudo apt install --no-install-recommends -y ruby-full bsdtar rpm libopenjp2-tools
@@ -70,17 +89,6 @@ npm install
 npm run dist:raspi
 ```
 
-### node-blink1-server
-
-The blink(1) device control and REST API layer is factored out into a standalone package called **[node-blink1-server](https://www.npmjs.com/package/node-blink1-server)**, which lives in `packages/node-blink1-server/` in this repo.
-
-Blink1Control2 uses it internally, but it can also be run on its own — useful for NodeJs-based headless setups (Raspberry Pi, servers) where you want HTTP control of blink(1) without the full desktop app.
-(For another headless server, check out the C-based [`blink1-tiny-server`](https://github.com/todbot/blink1-tool/blob/main/server/README.md) that's part of [`blink1-tool` repo](https://github.com/todbot/blink1-tool/))
-
-```
-npx node-blink1-server           # no install required, starts on port 8934
-npx node-blink1-server 8080      # custom port
-```
 
 See the [node-blink1-server README](packages/node-blink1-server/README.md) for full documentation.
 
