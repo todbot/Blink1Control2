@@ -163,6 +163,15 @@ app.on('window-all-closed', function () {
   }
 });
 
+// A slow macOS keychain prompt at startup can kill the network service
+// mid-load, leaving windows blank
+app.on('child-process-gone', function(event, details) {
+  if( details.serviceName === 'network.mojom.NetworkService' ) {
+    console.warn("Network service gone (" + details.reason + "), reloading windows");
+    BrowserWindow.getAllWindows().forEach( function(w) { w.webContents.reload(); });
+  }
+});
+
 var handleUrl = function(e,url) {
     if( url.startsWith("chrome://") ) { return; }
     else if(url != mainWindow.webContents.getURL()) {
