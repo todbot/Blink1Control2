@@ -164,13 +164,18 @@ app.on('window-all-closed', function () {
 });
 
 // A slow macOS keychain prompt at startup can kill the network service
-// mid-load, leaving windows blank
-app.on('child-process-gone', function(event, details) {
-  if( details.serviceName === 'network.mojom.NetworkService' ) {
-    console.warn("Network service gone (" + details.reason + "), reloading windows");
-    BrowserWindow.getAllWindows().forEach( function(w) { w.webContents.reload(); });
-  }
-});
+// and leave the first load stuck, with no did-fail-load
+var loadURLWithRetry = function(win, url, retryMillis) {
+  var loaded = false;
+  win.webContents.once('did-finish-load', function() { loaded = true; });
+  win.loadURL(url);
+  setTimeout( function() {
+    if( !loaded && !win.isDestroyed() ) {
+      console.warn("window didn't load, retrying:", url);
+      win.loadURL(url);
+    }
+  }, retryMillis);
+};
 
 var handleUrl = function(e,url) {
     if( url.startsWith("chrome://") ) { return; }
@@ -208,7 +213,7 @@ var openAboutWindow = function () {
     node:     process.versions.node,
     chrome:   process.versions.chrome,
   });
-  aboutWindow.loadURL('file://' + __dirname + '/about.html?' + params.toString());
+  loadURLWithRetry(aboutWindow, 'file://' + __dirname + '/about.html?' + params.toString(), 1000);
   return aboutWindow;
 };
 
@@ -341,7 +346,7 @@ app.on('ready', function () {
       })],
     }
   });
-  mainWindow.loadURL(loadurl);
+  loadURLWithRetry(mainWindow, loadurl, 3000);
   if(isDevelopment) {
     mainWindow.webContents.openDevTools({mode:'detach'});
   }
