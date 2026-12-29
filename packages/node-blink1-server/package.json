@@ -38,13 +38,13 @@
   ],
   "scripts": {
     "start": "node cli.js",
-    "test": "node --test test/blink1Service.test.js test/patternsService.test.js test/patternPlayback.test.js test/apiServer.test.js test/multiDevice.test.js",
+    "test": "node --test test/blink1Service.test.js test/patternsService.test.js test/patternPlayback.test.js test/apiServer.test.js test/multiDevice.test.js test/fiveDevices.test.js",
     "test:hardware": "node --test test/blink1Hardware.test.js",
     "clean": "node -e \"require('fs').rmSync('node_modules', {recursive:true, force:true})\""
   },
   "dependencies": {
     "express": "^4.16.4",
-    "node-blink1": "0.5.1",
+    "node-blink1": "0.6.0",
     "tinycolor2": "^1.6.0"
   },
   "engines": {

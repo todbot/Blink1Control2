@@ -1,7 +1,6 @@
 // blink1Service.js — Manages connected blink(1) USB devices via node-blink1.
 // Responsibilities: scanning for devices at startup, opening HID handles,
-// fading to color (with per-device current-state tracking across up to 4 devices
-// and 2 LEDs each), writing patterns to device flash, and "toy" animation modes
+// fading to color (with per-device current-state tracking, 2 LEDs each), writing patterns to device flash, and "toy" animation modes
 // (moodlight, colorcycle, party, strobe). Notifies registered listeners and an
 // optional sendState callback on every state change.
 // Dependencies (log, emitter) are injected via init().
@@ -32,11 +31,12 @@ var defaultPatternStr =
     "#000000,1.0,0";
 
 var currentState = [];
-for (var i = 0; i < maxBlink1s; i++) {
+function addStateSlot() {
     var cs = new Array(maxLEDsPerBlink1);
-    cs.fill(tinycolor('#10100' + i));
+    cs.fill(tinycolor('#10100' + (currentState.length % 10)));
     currentState.push({ colors: cs, millis: 100, ledn: 0 });
 }
+for (var i = 0; i < maxBlink1s; i++) { addStateSlot(); }
 
 // Injected dependencies. init() sets these; defaults are silent no-ops.
 var _log     = { msg: function() {}, warn: console.warn, error: console.error };
@@ -91,6 +91,7 @@ var Blink1Service = {
         if (!olddev) {
             _log.msg("Blink1Service._addDevice: new serial", serialnumber);
             blink1s.push({ serial: serialnumber, device: null });
+            while (currentState.length < blink1s.length) { addStateSlot(); }
         }
         setTimeout(function() { Blink1Service._setupFoundDevices(); }, 500);
     },
@@ -142,6 +143,9 @@ var Blink1Service = {
     _fadeToRGB: function(millis, color, ledn, blink1idx) {
         if (blink1s[blink1idx] && blink1s[blink1idx].device) {
             var crgb = color.toRgb();
+            // node-blink1 throws on out-of-range args, which would drop the device below
+            millis = Math.min(Math.max(Number(millis) || 0, 0), 655350);
+            ledn   = Math.min(Math.max(Math.floor(Number(ledn)) || 0, 0), 2);
             try {
                 var b1 = blink1s[blink1idx].device;
                 b1.enableDegamma = (this.conf.enableGamma !== undefined) ? this.conf.enableGamma : false;
@@ -323,6 +327,7 @@ var Blink1Service = {
         else if (mode === 'party')      { this.toy.interval = 100; }
         else if (mode === 'strobe')     { this.toy.interval = 100; this.toy.value = '#FFFFFF'; }
         else { _log.msg("Blink1Service: unknown toy mode:", mode); return; }
+        if (this.toy.timer) { clearTimeout(this.toy.timer); }
         this.toy.mode = mode;
         this.toy.enable = true;
         this.toyDo();

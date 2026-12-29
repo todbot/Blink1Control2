@@ -116,7 +116,7 @@ var TimeForm = createReactClass({
 
         return (
             <div>
-                <Modal show={this.props.show} onHide={this.handleClose} >
+                <Modal show={this.props.show} onHide={this.props.onCancel} >
                     <Modal.Header>
                         <Modal.Title>Alarm / Timer Settings</Modal.Title>
                     </Modal.Header>

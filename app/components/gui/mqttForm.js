@@ -95,7 +95,7 @@ var MqttForm = createReactClass({
 
         return (
             <div>
-                <Modal show={this.props.show} onHide={this.handleClose} >
+                <Modal show={this.props.show} onHide={this.props.onCancel} >
                     <Modal.Header>
                         <Modal.Title>MQTT Settings</Modal.Title>
                     </Modal.Header>

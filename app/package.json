@@ -19,7 +19,7 @@
     "mqtt": "^4.3.7",
     "nconf": "^0.11.4",
     "needle": "^3.5.0",
-    "node-blink1": "0.5.1",
+    "node-blink1": "0.6.0",
     "node-blink1-server": "file:../packages/node-blink1-server",
     "simplecrypt": "^0.1.0",
     "tinycolor2": "^1.6.0"

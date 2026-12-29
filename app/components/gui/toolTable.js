@@ -27,14 +27,12 @@ var ToolTable = createReactClass({
     // var rules = window.electronAPI.config.readSettings('eventRules');
     var rules = JSON.parse(JSON.stringify( window.electronAPI.config.readSettings('eventRules') ) ); // deep copy
       // do rules sanity check
-      if( !rules ||
-          rules.length===0 ||
-          (rules.find( function(r) { return !r.type || !r.name } ) )
-      ) {
-          log.msg("ToolTable.getInitialState: no rules or bad rules, setting to empty");
+      if( !Array.isArray(rules) ) {
+          log.msg("ToolTable.getInitialState: no rules, setting to empty");
           rules = [];
           window.electronAPI.config.saveSettings("eventRules", rules);
       }
+      rules = rules.filter( function(r) { return r && r.type && r.name; } );
 
       var passwordsUpdated = false;
       // convert & upgrade old style passwords to new style
@@ -122,7 +120,8 @@ var ToolTable = createReactClass({
             rule.id = rule.id + utils.cheapUid(4);
             rule.name = rule.name + ' (copy)';
             rules.splice( this.state.workingIndex, 0, rule);
-            this.setState({rules: rules});
+            this.saveRules(rules);
+            this.updateService(rule);
         }
     },
 

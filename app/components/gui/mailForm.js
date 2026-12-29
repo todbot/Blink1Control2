@@ -134,7 +134,7 @@ var MailForm = createReactClass({
         var triggerType = this.state.triggerType; // shortcut
 
         return (
-            <Modal show={this.props.show} onHide={this.close} bsSize="large">
+            <Modal show={this.props.show} onHide={this.props.onCancel} bsSize="large">
                 <Modal.Header>
                     <Modal.Title> Mail Settings</Modal.Title>
                 </Modal.Header>

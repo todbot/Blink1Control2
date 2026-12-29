@@ -18,12 +18,13 @@ var ButtonToolbar = require('react-bootstrap').ButtonToolbar;
 var BigButton = require('./bigButton');
 
 
+// keep in sync with bigButtons in blink1control2-config-defaults.json
 var buttonsUserDefault = [
   { name: "Available", type: "color", color: "#00FF00", millis: 100, ledn: 0 },
-  { name: "Busy", type: "color", color: "#ffFF00", millis: 100, ledn: 0},
-  { name: "Away", type: "color", color: "#ff0000", millis: 100, ledn: 0 },
-  { name: "Meeting", type: "color", color: "#0000ff", millis: 100, ledn: 0 },
-  { name: "Out of Office", type: "color", color: "#FFBF00", millis:100, ledn: 0 }
+  { name: "Busy", type: "color", color: "#FF0000", millis: 100, ledn: 0 },
+  { name: "Away", type: "color", color: "#FFFF00", millis: 100, ledn: 0 },
+  { name: "Meeting", type: "color", color: "#0000FF", millis: 100, ledn: 0 },
+  { name: "Off Work", type: "color", color: "#FACC2E", millis: 100, ledn: 0 }
 ];
 
 var BigButtonSet = createReactClass({

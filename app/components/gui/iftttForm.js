@@ -66,7 +66,7 @@ var IftttForm = createReactClass({
 
         return (
             <div>
-                <Modal show={this.props.show} onHide={this.close} >
+                <Modal show={this.props.show} onHide={this.props.onCancel} >
                     <Modal.Header>
                         <Modal.Title>IFTTT Settings</Modal.Title>
                     </Modal.Header>

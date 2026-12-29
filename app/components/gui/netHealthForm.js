@@ -110,7 +110,7 @@ var NetHealthForm = createReactClass({
 
         return (
             <div>
-                <Modal show={this.props.show} onHide={this.handleClose} >
+                <Modal show={this.props.show} onHide={this.props.onCancel} >
                     <Modal.Header>
                         <Modal.Title>Network Health Settings</Modal.Title>
                     </Modal.Header>

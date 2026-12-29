@@ -6,6 +6,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Updated `node-blink1` to 0.6.0 (and so `node-hid` to 3.1.2). Fixes fade
+  times being sent slightly wrong.
+
+### Fixed
+- A fifth blink(1) caused errors on any color change.
+- A fade with a bad time or LED number made the device act as if unplugged;
+  now the values are clamped.
+- Starting a toy mode while another was running left both running.
+
 ## [2.2.0] - 2026-12-08
 
 ### Added
